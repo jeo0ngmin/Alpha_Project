@@ -27,7 +27,7 @@ const state = {
   summary: "",        // 결과 화면에 들어올 때 읽을 문장
   photoUrl: null,     // 분석 중 화면에 보일 사진
   controller: null,   // 분석 취소용
-  reminderPrefill: null, // 약 상세에서 "복약 알림 만들기"로 넘긴 약 이름
+  reminderPrefill: null, // 약 상세에서 "복용 알림 만들기"로 넘긴 약 이름
   announce: null,     // 다음 화면을 그린 뒤 읽을 문장
 };
 
@@ -230,7 +230,7 @@ function todayCard() {
     h("div", { class: "today-head" }, h("h2", { id: "today-title" }, "오늘의 복약"), count),
     h("div", { class: "bar", "aria-hidden": "true" }, bar),
     list,
-    h("button", { class: "btn add-reminder", onclick: () => go("/reminder/new") }, "+ 복약 알림 추가"));
+    h("button", { class: "btn add-reminder", onclick: () => go("/reminder/new") }, "+ 복용 알림 추가"));
 
   const refresh = async () => {
     let doses;
@@ -258,7 +258,7 @@ function todayCard() {
   return card;
 }
 
-// ── 화면: 복약 알림 추가 (앱의 AddMedicationReminderActivity와 같은 항목) ──
+// ── 화면: 복용 알림 추가 (앱의 AddMedicationReminderActivity와 같은 항목) ──
 
 const DAY_NAMES = ["월", "화", "수", "목", "금", "토", "일"];
 
@@ -344,7 +344,7 @@ function reminderScreen() {
       try {
         await addSchedule(draft);
         // 화면을 바꾸면 읽던 말이 끊기므로 홈을 그린 뒤 읽는다
-        state.announce = `${draft.drugName.trim()} 복약 알림을 저장했어요.`;
+        state.announce = `${draft.drugName.trim()} 복용 알림을 저장했어요.`;
         go("/home");
       } catch (e) {
         error.textContent = "저장하지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요.";
@@ -375,8 +375,8 @@ function reminderScreen() {
   error,
   save);
 
-  render(header("복약 알림 추가"), form);
-  speak("복약 알림 추가 화면입니다. 약 이름과 복용량, 시간을 입력하고 저장하기를 눌러 주세요.");
+  render(header("복용 알림 추가"), form);
+  speak("복용 알림 추가 화면입니다. 약 이름과 복용량, 시간을 입력하고 저장하기를 눌러 주세요.");
 }
 
 function doseRow(dose, refresh) {
@@ -681,6 +681,7 @@ function toDrug({ name, entpName, etcOtc, dosage, bagCautions = [], needsReview 
     storage: text(section(sections, "STORAGE")),
     warning,
     warningFull: full,
+    ingredient: text(section(sections, "INGREDIENT")),
     extra,
   };
 }
@@ -725,6 +726,7 @@ function detailScreen(index) {
     return;
   }
   const cards = [
+    ["약 성분", "주요 성분을 확인해요", drug.ingredient],
     ["약 설명", "효능과 특징을 확인해요", drug.description],
     ["복용방법", "복용 시간과 용량을 확인해요", drug.dosage],
     ["보관방법", "올바른 보관 방법을 확인해요", drug.storage],
@@ -748,7 +750,7 @@ function detailScreen(index) {
     loginRequired ? h("button", { class: "btn primary", onclick: () => {
       state.reminderPrefill = { drugName: drug.name };
       go("/reminder/new");
-    } }, "복약 알림 만들기") : null);
+    } }, "복용 알림 만들기") : null);
   if (state.drugs.length === 1 && state.summary && !state.candidates) {
     speak(state.summary);
     state.summary = "";

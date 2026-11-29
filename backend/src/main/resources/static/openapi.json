@@ -1698,7 +1698,8 @@
                         "USE_METHOD",
                         "STORAGE",
                         "INTERACTION",
-                        "SIDE_EFFECT"
+                        "SIDE_EFFECT",
+                        "INGREDIENT"
                       ]
                     },
                     "title": {
@@ -2084,7 +2085,8 @@
                     "USE_METHOD",
                     "STORAGE",
                     "INTERACTION",
-                    "SIDE_EFFECT"
+                    "SIDE_EFFECT",
+                    "INGREDIENT"
                   ]
                 },
                 "title": {

@@ -138,4 +138,20 @@ class MfdsPermitClientTest {
         assertThat(MfdsPermitClient.docText(xml))
                 .isEqualTo("1. 허혈뇌졸중이 있는 성인 환자에서 증상의 개선\n2. 급성관상동맥증후군[PCI 포함]의 개선");
     }
+
+    @Test
+    void 원료성분을_성분마다_한_줄로_정리한다() {
+        // 실제 응답(아세낙정 200300687)
+        assertThat(MfdsPermitClient.ingredients(
+                "총량 : 1 정 (206.0 mg) 중|성분명 : 아세클로페낙|분량 : 100.0|단위 : 밀리그램|규격 : KP|성분정보 :"))
+                .isEqualTo("총량: 1 정 (206.0 mg) 중\n아세클로페낙 100.0 밀리그램");
+        // 실제 응답(듀카브정60/5밀리그램 201603070): 성분이 여러 개면 ";"로 나뉜다
+        assertThat(MfdsPermitClient.ingredients(
+                "총량 : 1정201.1밀리그램|성분명 : 피마사르탄칼륨삼수화물과립|분량 : 150|단위 : 밀리그램|규격 : 별규|성분정보 : 피마사르탄칼륨으로서 60mg"
+                        + ";총량 : 1정201.1밀리그램|성분명 : 암로디핀베실산염|분량 : 6.94|단위 : 밀리그램|규격 : EP|성분정보 : 암로디핀으로서 5mg"))
+                .isEqualTo("총량: 1정201.1밀리그램\n피마사르탄칼륨삼수화물과립 150 밀리그램 (피마사르탄칼륨으로서 60mg)"
+                        + "\n암로디핀베실산염 6.94 밀리그램 (암로디핀으로서 5mg)");
+        assertThat(MfdsPermitClient.ingredients(null)).isNull();
+        assertThat(MfdsPermitClient.ingredients("성분정보 :")).isNull();
+    }
 }

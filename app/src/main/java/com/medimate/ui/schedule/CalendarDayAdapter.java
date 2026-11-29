@@ -1,6 +1,6 @@
 package com.medimate.ui.schedule;
 
-import android.content.res.ColorStateList;
+import android.content.Context;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
 import android.view.LayoutInflater;
@@ -16,11 +16,12 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.medimate.R;
 
+import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.util.Objects;
 import java.util.function.Consumer;
 
-/** 주간·월간 달력의 날짜 칸. 오늘은 테두리, 선택한 날짜는 채운 원으로 구분한다. */
+/** 주간 날짜 줄의 하루. 선택한 날짜는 채운 둥근 사각형, 오늘은 굵은 숫자로 구분한다. */
 public class CalendarDayAdapter extends ListAdapter<CalendarDayAdapter.Day, CalendarDayAdapter.Holder> {
 
     public static final class Day {
@@ -91,49 +92,46 @@ public class CalendarDayAdapter extends ListAdapter<CalendarDayAdapter.Day, Cale
     }
 
     static class Holder extends RecyclerView.ViewHolder {
+        private final View box;
         private final TextView weekday;
         private final TextView number;
-        private final View dot;
-        private final ColorStateList defaultColor;
 
         Holder(View view) {
             super(view);
+            box = view.findViewById(R.id.day_box);
             weekday = view.findViewById(R.id.text_weekday);
             number = view.findViewById(R.id.text_day_number);
-            dot = view.findViewById(R.id.view_dose_dot);
-            defaultColor = number.getTextColors();
         }
 
         void bind(Day day, Consumer<LocalDate> onClick) {
+            Context context = itemView.getContext();
+            int white = ContextCompat.getColor(context, R.color.calendar_on_selected);
+            boolean sunday = day.date.getDayOfWeek() == DayOfWeek.SUNDAY;
+
             weekday.setVisibility(day.showWeekday ? View.VISIBLE : View.GONE);
             weekday.setText(DoseText.weekday(day.date));
+            weekday.setTextColor(day.selected ? white : ContextCompat.getColor(context,
+                    sunday ? R.color.calendar_sunday : R.color.medimate_text_sub));
+
             number.setText(String.valueOf(day.date.getDayOfMonth()));
             number.setTypeface(null, day.today || day.selected ? Typeface.BOLD : Typeface.NORMAL);
-            number.setTextColor(day.selected
-                    ? ColorStateList.valueOf(ContextCompat.getColor(itemView.getContext(), R.color.calendar_on_selected))
-                    : defaultColor);
-            number.setBackground(circle(day));
+            number.setTextColor(day.selected ? white
+                    : ContextCompat.getColor(context, R.color.medimate_text_main));
+
+            box.setBackground(day.selected ? selectedBox(context) : null);
             itemView.setAlpha(day.outsideMonth ? 0.6f : 1f);
-            dot.setVisibility(day.hasDose ? View.VISIBLE : View.INVISIBLE);
             itemView.setContentDescription(description(day));
             itemView.setOnClickListener(v -> onClick.accept(day.date));
         }
 
-        private GradientDrawable circle(Day day) {
-            if (!day.today && !day.selected) {
-                return null;
-            }
-            float density = itemView.getResources().getDisplayMetrics().density;
-            GradientDrawable circle = new GradientDrawable();
-            circle.setShape(GradientDrawable.OVAL);
-            if (day.selected) {
-                circle.setColor(ContextCompat.getColor(itemView.getContext(), R.color.calendar_selected));
-            }
-            if (day.today) {
-                circle.setStroke((int) (3 * density),
-                        ContextCompat.getColor(itemView.getContext(), R.color.calendar_today_ring));
-            }
-            return circle;
+        /** 고른 날짜: 요일과 숫자를 함께 감싸는 세이지색 둥근 사각형 */
+        private static GradientDrawable selectedBox(Context context) {
+            float density = context.getResources().getDisplayMetrics().density;
+            GradientDrawable box = new GradientDrawable();
+            box.setShape(GradientDrawable.RECTANGLE);
+            box.setCornerRadius(14 * density);
+            box.setColor(ContextCompat.getColor(context, R.color.calendar_selected));
+            return box;
         }
 
         private static String description(Day day) {

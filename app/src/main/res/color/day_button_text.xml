@@ -7,6 +7,6 @@
         android:state_checked="true" />
 
     <item
-        android:color="@color/medimate_sage_dark" />
+        android:color="@color/medimate_text_main" />
 
 </selector>

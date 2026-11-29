@@ -6,10 +6,8 @@ import android.content.Intent;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
-import android.view.Gravity;
 import android.view.View;
 import android.widget.Button;
-import android.widget.LinearLayout;
 import android.widget.TextView;
 
 import androidx.annotation.Nullable;
@@ -19,7 +17,6 @@ import androidx.recyclerview.widget.GridLayoutManager;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
-import com.google.android.material.button.MaterialButton;
 import com.google.android.material.snackbar.Snackbar;
 import com.medimate.data.medication.MedicationRepository;
 import com.medimate.reminder.ReminderStatus;
@@ -29,15 +26,15 @@ import com.medimate.ui.AnalysisChooser;
 import com.medimate.ui.EdgeToEdgeHelper;
 import com.medimate.ui.schedule.CalendarDayAdapter;
 import com.medimate.ui.schedule.DoseActions;
-import com.medimate.ui.schedule.DoseAdapter;
+import com.medimate.ui.schedule.MedicationCardAdapter;
 import com.medimate.ui.schedule.DoseText;
 import com.medimate.ui.schedule.MedicationScheduleViewModel;
 
 import java.time.LocalDate;
 
 /**
- * [JE 화면] 복약알림 (README 9-6). 달력 카드에서 날짜를 고르면 그날의 복용 회차를 보여 주고,
- * 회차를 누르면 복용 완료로 기록한다. 안내는 화면 메시지와 함께 음성으로도 제공한다.
+ * [JE 화면] 복약알림 (README 9-6). 주간 날짜 줄에서 날짜를 고르면 그날 먹을 약을 카드로 보여 주고,
+ * 카드의 시간 버튼을 누르면 복용 완료로 기록한다. 안내는 화면 메시지와 함께 음성으로도 제공한다.
  */
 public class MedicationReminderActivity extends AppCompatActivity {
 
@@ -63,11 +60,10 @@ public class MedicationReminderActivity extends AppCompatActivity {
     private DoseActions doseActions;
     private TtsManager tts;
     private CalendarDayAdapter calendarAdapter;
-    private DoseAdapter doseAdapter;
-    private MaterialButton monthButton;
+    private MedicationCardAdapter doseAdapter;
+    private TextView monthText;
     private View previousButton;
     private View nextButton;
-    private LinearLayout weekdayHeader;
     private TextView summary;
     private TextView empty;
     private View alarmBanner;
@@ -147,10 +143,9 @@ public class MedicationReminderActivity extends AppCompatActivity {
     }
 
     private void bindViews() {
-        monthButton = findViewById(R.id.button_month);
+        monthText = findViewById(R.id.text_month);
         previousButton = findViewById(R.id.button_previous);
         nextButton = findViewById(R.id.button_next);
-        weekdayHeader = findViewById(R.id.weekday_header);
         alarmBanner = findViewById(R.id.alarm_banner);
         alarmBannerText = findViewById(R.id.text_alarm_banner);
         alarmBannerButton = findViewById(R.id.button_alarm_banner);
@@ -158,11 +153,9 @@ public class MedicationReminderActivity extends AppCompatActivity {
         syncBannerText = findViewById(R.id.text_sync_banner);
         syncBannerButton = findViewById(R.id.button_sync_banner);
 
-        buildWeekdayHeader();
-        monthButton.setOnClickListener(v -> viewModel.toggleExpanded());
+        monthText.setOnClickListener(v -> viewModel.goToToday());
         previousButton.setOnClickListener(v -> viewModel.goPrevious());
         nextButton.setOnClickListener(v -> viewModel.goNext());
-        findViewById(R.id.button_today).setOnClickListener(v -> viewModel.goToToday());
         findViewById(R.id.btn_add_med_schedule).setOnClickListener(v ->
                 startActivity(AddMedicationReminderActivity.newIntent(this, selectedDate)));
         syncBannerButton.setOnClickListener(v -> {
@@ -178,24 +171,9 @@ public class MedicationReminderActivity extends AppCompatActivity {
 
         RecyclerView list = findViewById(R.id.recycler_doses);
         list.setLayoutManager(new LinearLayoutManager(this));
-        doseAdapter = new DoseAdapter(doseActions::onTap, dose -> doseActions.onMore(dose,
+        doseAdapter = new MedicationCardAdapter(doseActions::onTap, dose -> doseActions.onMore(dose,
                 schedule -> startActivity(AddMedicationReminderActivity.editIntent(this, schedule.id))));
         list.setAdapter(doseAdapter);
-    }
-
-    /** 월간 달력 위의 요일 줄 */
-    private void buildWeekdayHeader() {
-        LocalDate sunday = LocalDate.of(2026, 11, 1);
-        for (int i = 0; i < 7; i++) {
-            TextView label = new TextView(this);
-            label.setText(DoseText.weekday(sunday.plusDays(i)));
-            label.setGravity(Gravity.CENTER);
-            label.setTextSize(14);
-            label.setTextColor(getColor(R.color.medimate_text_sub));
-            label.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
-            weekdayHeader.addView(label, new LinearLayout.LayoutParams(0,
-                    LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
-        }
     }
 
     @Override
@@ -248,18 +226,15 @@ public class MedicationReminderActivity extends AppCompatActivity {
         selectedDate = state.selected;
         hasReminders = state.hasReminders;
 
-        monthButton.setText(state.title);
-        monthButton.setIconResource(state.expanded ? R.drawable.ic_expand_less : R.drawable.ic_expand_more);
-        monthButton.setContentDescription(getString(state.expanded
-                ? R.string.schedule_month_collapse_desc : R.string.schedule_month_expand_desc, state.title));
-        previousButton.setContentDescription(getString(state.expanded
-                ? R.string.schedule_previous_month_desc : R.string.schedule_previous_week_desc));
-        nextButton.setContentDescription(getString(state.expanded
-                ? R.string.schedule_next_month_desc : R.string.schedule_next_week_desc));
-        weekdayHeader.setVisibility(state.expanded ? View.VISIBLE : View.GONE);
+        monthText.setText(DoseText.monthOnly(state.selected));
+        monthText.setContentDescription(getString(R.string.schedule_month_today_desc, state.title));
+        previousButton.setContentDescription(getString(R.string.schedule_previous_week_desc));
+        nextButton.setContentDescription(getString(R.string.schedule_next_week_desc));
         calendarAdapter.submitList(state.days);
 
-        summary.setText(getString(R.string.schedule_summary, DoseText.date(state.selected),
+        // 화면에는 JE 디자인처럼 날짜만, 화면 낭독에는 복용 완료 수까지 알려 준다
+        summary.setText(DoseText.shortDate(state.selected));
+        summary.setContentDescription(getString(R.string.schedule_summary, DoseText.date(state.selected),
                 state.doses.size(), state.takenCount));
         doseAdapter.submitList(state.doses);
         empty.setVisibility(state.doses.isEmpty() ? View.VISIBLE : View.GONE);

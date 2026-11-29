@@ -26,6 +26,7 @@ import com.medimate.server.speech.SpeechFormatter;
 /**
  * 약 상세 정보: 식약처 낱알식별(추론 서버) + e약은요 설명. e약은요에 없는 약(주로 전문의약품)은
  * 의약품 제품 허가정보의 효능효과·용법용량·사용상의 주의사항·저장방법 원문으로 채운다.
+ * 약 성분은 e약은요에 없어서 언제나 허가정보의 원료성분에서 가져온다.
  * 결과는 DB에 30일간 보관해 호출 횟수를 아낀다.
  * 앱의 "약 상세 정보" 화면은 sections(약 설명, 주의사항, 복용방법, 보관방법 …)를 그대로 버튼으로 쓰면 된다.
  */
@@ -33,7 +34,17 @@ import com.medimate.server.speech.SpeechFormatter;
 public class DrugInfoService {
 
     public record Info(String efficacy, String useMethod, String warning, String precaution, String interaction,
-                       String sideEffect, String depositMethod) {
+                       String sideEffect, String depositMethod, String ingredients) {
+        /** 성분 없이 만든다 (e약은요에는 성분 항목이 없다) */
+        public Info(String efficacy, String useMethod, String warning, String precaution, String interaction,
+                    String sideEffect, String depositMethod) {
+            this(efficacy, useMethod, warning, precaution, interaction, sideEffect, depositMethod, null);
+        }
+
+        Info withIngredients(String value) {
+            return new Info(efficacy, useMethod, warning, precaution, interaction, sideEffect, depositMethod, value);
+        }
+
         /** 새로 받은 값과 DB에 보관된 값 모두 원문의 옛 표기·오타를 고쳐서 쓴다. */
         public Info {
             efficacy = wording(efficacy);
@@ -110,10 +121,10 @@ public class DrugInfoService {
     public Lookup easyInfo(String itemSeq) {
         Optional<Cached> cached = jdbc.sql("""
                 SELECT found, efficacy, use_method, warning, precaution, interaction, side_effect, deposit_method, fetched_at,
-                  source
+                  source, ingredients
                 FROM drug_info WHERE item_seq=?""").param(itemSeq).query((rs, i) -> new Cached(rs.getBoolean(1),
                 new Info(rs.getString(2), rs.getString(3), rs.getString(4), rs.getString(5), rs.getString(6),
-                        rs.getString(7), rs.getString(8)), rs.getObject(9, OffsetDateTime.class),
+                        rs.getString(7), rs.getString(8), rs.getString(11)), rs.getObject(9, OffsetDateTime.class),
                 rs.getString(10))).optional();
         boolean fresh = cached.isPresent() && cached.get().fetchedAt().toInstant().isAfter(Times.now().minus(CACHE_LIFE));
         if (fresh) {
@@ -130,8 +141,10 @@ public class DrugInfoService {
             if (info == null && permit.isConfigured()) {
                 // e약은요에 없는 약(대부분 전문의약품)은 허가정보 원문으로 채운다
                 info = permit.fetch(itemSeq).map(p -> new Info(p.efficacy(), p.usage(), null, p.precaution(),
-                        null, null, p.storage())).orElse(null);
+                        null, null, p.storage(), p.ingredients())).orElse(null);
                 source = info == null ? null : SOURCE_PERMIT;
+            } else if (info != null && permit.isConfigured()) {
+                info = info.withIngredients(ingredientsOrNull(itemSeq));
             }
             store(itemSeq, info, source);
             return new Lookup(info == null ? "NOT_IN_MFDS" : "FOUND", info, Times.nowOffset(), source);
@@ -142,6 +155,16 @@ public class DrugInfoService {
         }
     }
 
+    /** e약은요로 설명을 채운 약의 성분만 허가정보에서 가져온다. 실패해도 설명은 그대로 쓴다 */
+    private String ingredientsOrNull(String itemSeq) {
+        try {
+            return permit.fetch(itemSeq).map(MfdsPermitClient.PermitInfo::ingredients).orElse(null);
+        } catch (MfdsClient.UnavailableException e) {
+            log.warn("허가정보 성분 조회 실패: {}", e.getMessage());
+            return null;
+        }
+    }
+
     private static Lookup toLookup(Cached c) {
         return new Lookup(c.found() ? "FOUND" : "NOT_IN_MFDS", c.found() ? c.info() : null, c.fetchedAt(),
                 c.found() ? (c.source() == null ? SOURCE_EASY : c.source()) : null);
@@ -149,16 +172,16 @@ public class DrugInfoService {
 
     private void store(String itemSeq, Info i, String source) {
         Object[] v = i == null
-                ? new Object[]{false, null, null, null, null, null, null, null, Times.nowOffset(), null, itemSeq}
+                ? new Object[]{false, null, null, null, null, null, null, null, Times.nowOffset(), null, null, itemSeq}
                 : new Object[]{true, i.efficacy(), i.useMethod(), i.warning(), i.precaution(), i.interaction(),
-                i.sideEffect(), i.depositMethod(), Times.nowOffset(), source, itemSeq};
+                i.sideEffect(), i.depositMethod(), Times.nowOffset(), source, i.ingredients(), itemSeq};
         int updated = jdbc.sql("""
                 UPDATE drug_info SET found=?, efficacy=?, use_method=?, warning=?, precaution=?, interaction=?,
-                  side_effect=?, deposit_method=?, fetched_at=?, source=? WHERE item_seq=?""").params(v).update();
+                  side_effect=?, deposit_method=?, fetched_at=?, source=?, ingredients=? WHERE item_seq=?""").params(v).update();
         if (updated == 0) {
             jdbc.sql("""
                     INSERT INTO drug_info (found, efficacy, use_method, warning, precaution, interaction, side_effect,
-                      deposit_method, fetched_at, source, item_seq) VALUES (?,?,?,?,?,?,?,?,?,?,?)""").params(v).update();
+                      deposit_method, fetched_at, source, ingredients, item_seq) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)""").params(v).update();
         }
     }
 
@@ -213,6 +236,7 @@ public class DrugInfoService {
     /**
      * 화면 버튼: 약 설명, 주의사항, 복용방법, 보관방법은 항상 넣고(내용이 없으면 안내 문장),
      * 함께 먹으면 안 되는 것과 부작용은 내용이 있을 때만 넣는다.
+     * 약 성분은 맨 끝에 항상 넣는다 (앞쪽 항목의 순서를 바꾸지 않기 위해 끝에 둔다. 화면은 key로 찾는다).
      */
     public static List<Section> sections(Lookup lookup) {
         Info i = lookup.info();
@@ -233,6 +257,7 @@ public class DrugInfoService {
         if (i != null && i.sideEffect() != null) {
             out.add(section("SIDE_EFFECT", "부작용", i.sideEffect(), missing));
         }
+        out.add(section("INGREDIENT", "약 성분", i == null ? null : i.ingredients(), missing));
         return out;
     }
 

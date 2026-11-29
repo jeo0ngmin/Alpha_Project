@@ -10,6 +10,8 @@ public class DrugSection {
     public static final String CAUTION = "CAUTION";
     public static final String USE_METHOD = "USE_METHOD";
     public static final String STORAGE = "STORAGE";
+    /** 약 성분 (허가정보의 원료성분). 내용이 없으면 text가 비어 온다 */
+    public static final String INGREDIENT = "INGREDIENT";
     public static final String INTERACTION = "INTERACTION";
     public static final String SIDE_EFFECT = "SIDE_EFFECT";
 

@@ -36,7 +36,8 @@ final class BagDrugMapper {
                 sectionText(item, DrugSection.STORAGE),
                 description.isEmpty() ? Drug.NO_OFFICIAL_INFO : description,
                 warning(item),
-                cautionFull(item));
+                cautionFull(item),
+                sectionText(item, DrugSection.INGREDIENT));
     }
 
     /** 봉투에 적힌 이 약의 주의사항을 먼저, 그 뒤에 e약은요 주의사항 */

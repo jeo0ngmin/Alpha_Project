@@ -1,13 +1,13 @@
-/* JE 앱 디자인(세이지 그린·흰 배경·둥근 카드)을 웹으로 옮긴다. 색 값은 앱의 colors.xml과 같게 둔다. 글자 대비 4.5:1 이상, 누르는 곳 48px 이상. */
+/* JE 앱 디자인(세이지 그린·크림 배경·둥근 카드)을 웹으로 옮긴다. 색 값은 앱의 colors.xml과 같게 둔다. 글자 대비 4.5:1 이상, 누르는 곳 48px 이상. */
 :root {
-  --bg: #FFFFFF;
-  --card: #FFFFFF;
-  --border: #E7EBE7;
+  --bg: #FDFCF9;
+  --card: #FFFDFC;
+  --border: #E1E5DF;
   --sage: #6E8979;
   --sage-dark: #5D7567;
-  --sage-soft: #F5F8F5;
+  --sage-soft: #EEF2EC;
   /* 진행률 막대·돌아가는 원의 바탕 (앱의 medimate_progress_track) */
-  --track: #EDF1ED;
+  --track: #E0E6DF;
   --text: #292D2A;
   /* 앱의 보조 글자색과 같다. 흰 바탕·연한 바탕 모두에서 대비 4.5:1 이상 */
   --text-sub: #666D69;

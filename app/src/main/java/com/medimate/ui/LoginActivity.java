@@ -5,8 +5,6 @@ import android.content.Intent;
 import android.os.Bundle;
 import android.util.Log;
 import android.view.View;
-import android.view.inputmethod.EditorInfo;
-import android.widget.EditText;
 
 import androidx.appcompat.app.AppCompatActivity;
 
@@ -17,11 +15,10 @@ import com.medimate.auth.AuthCallback;
 import com.medimate.auth.AuthRepository;
 import com.medimate.auth.GoogleSignInHelper;
 import com.medimate.auth.KakaoSignInHelper;
-import com.medimate.auth.SignupValidator;
 import com.medimate.tts.TtsManager;
 
 /**
- * 로그인 화면: 간편 로그인(구글 / 카카오 / 전화번호)과 이메일 로그인 (README 7-1).
+ * 로그인 화면: 버튼 세 개 (구글 / 카카오 / 전화번호) (README 7-1).
  * 실패 사유는 화면 아래 안내 띠와 TTS로 함께 알린다.
  */
 public class LoginActivity extends AppCompatActivity {
@@ -29,13 +26,7 @@ public class LoginActivity extends AppCompatActivity {
     private static final String TAG = "LoginActivity";
     private static final String EXTRA_MESSAGE = "message";
 
-    private static final String MSG_PASSWORD_EMPTY = "비밀번호를 입력해 주세요.";
-    private static final String MSG_SIGNING_IN = "로그인하고 있어요.";
-    private static final String MSG_RESET_NEEDS_EMAIL = "이메일 칸에 가입한 이메일을 먼저 입력해 주세요.";
-    private static final String MSG_RESET_SENT = "비밀번호 변경 메일을 보냈어요. 메일함을 확인해 주세요.";
-
     private TtsManager tts;
-    private AuthRepository repository;
     private View root;
 
     @Override
@@ -56,7 +47,7 @@ public class LoginActivity extends AppCompatActivity {
         if (message != null && savedInstanceState == null) {
             say(message);
         }
-        repository = new AuthRepository();
+        AuthRepository repository = new AuthRepository();
 
         findViewById(R.id.btn_phone).setOnClickListener(v ->
                 startActivity(new Intent(this, PhoneLoginActivity.class)));
@@ -87,72 +78,6 @@ public class LoginActivity extends AppCompatActivity {
                         say(message);
                     }
                 }));
-
-        // 이메일 로그인 (회원가입 화면에서 이메일로 가입한 사용자)
-        EditText password = findViewById(R.id.et_login_password);
-        findViewById(R.id.btn_email_login).setOnClickListener(v -> signInWithEmail());
-        password.setOnEditorActionListener((v, actionId, event) -> {
-            if (actionId == EditorInfo.IME_ACTION_DONE) {
-                signInWithEmail();
-                return true;
-            }
-            return false;
-        });
-        findViewById(R.id.tv_forgot_password).setOnClickListener(v -> sendPasswordReset());
-    }
-
-    private void signInWithEmail() {
-        String email = text(R.id.et_login_email).trim();
-        String password = text(R.id.et_login_password);
-        String problem = SignupValidator.checkEmail(email);
-        if (problem == null && password.isEmpty()) {
-            problem = MSG_PASSWORD_EMPTY;
-        }
-        if (problem != null) {
-            say(problem);
-            return;
-        }
-        View button = findViewById(R.id.btn_email_login);
-        button.setEnabled(false);
-        tts.speak(MSG_SIGNING_IN);
-        repository.signInWithEmail(email, password, new AuthCallback() {
-            @Override
-            public void onSuccess(FirebaseUser user, boolean isNewUser) {
-                ProfileSync.ensure(user, LoginActivity.this::goToMain);
-            }
-
-            @Override
-            public void onError(String message) {
-                button.setEnabled(true);
-                say(message);
-            }
-        });
-    }
-
-    /** 비밀번호를 잊었을 때: 이메일 칸에 적은 주소로 변경 메일을 보낸다 */
-    private void sendPasswordReset() {
-        String email = text(R.id.et_login_email).trim();
-        if (SignupValidator.checkEmail(email) != null) {
-            say(MSG_RESET_NEEDS_EMAIL);
-            findViewById(R.id.et_login_email).requestFocus();
-            return;
-        }
-        repository.sendPasswordReset(email, new AuthRepository.ResultCallback() {
-            @Override
-            public void onSuccess() {
-                say(MSG_RESET_SENT);
-            }
-
-            @Override
-            public void onError(String message) {
-                say(message);
-            }
-        });
-    }
-
-    private String text(int id) {
-        EditText input = findViewById(id);
-        return input.getText() == null ? "" : input.getText().toString();
     }
 
     private void say(String message) {

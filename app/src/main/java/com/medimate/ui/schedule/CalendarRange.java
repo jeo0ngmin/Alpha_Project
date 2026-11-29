@@ -7,7 +7,7 @@ import java.time.temporal.TemporalAdjusters;
 import java.util.ArrayList;
 import java.util.List;
 
-/** 달력에 보여 줄 날짜 계산. 한 주는 일요일에 시작한다. */
+/** 달력에 보여 줄 날짜 계산. 한 주는 월요일에 시작한다 (JE 디자인: 월~일). */
 final class CalendarRange {
 
     private CalendarRange() {
@@ -21,12 +21,12 @@ final class CalendarRange {
     /** 이 달 전체를 덮는 칸들 (앞뒤 달 날짜 포함, 7의 배수) */
     static List<LocalDate> monthGrid(YearMonth month) {
         LocalDate first = startOfWeek(month.atDay(1));
-        LocalDate last = month.atEndOfMonth().with(TemporalAdjusters.nextOrSame(DayOfWeek.SATURDAY));
+        LocalDate last = month.atEndOfMonth().with(TemporalAdjusters.nextOrSame(DayOfWeek.SUNDAY));
         return days(first, (int) (last.toEpochDay() - first.toEpochDay()) + 1);
     }
 
     private static LocalDate startOfWeek(LocalDate date) {
-        return date.with(TemporalAdjusters.previousOrSame(DayOfWeek.SUNDAY));
+        return date.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY));
     }
 
     private static List<LocalDate> days(LocalDate first, int count) {

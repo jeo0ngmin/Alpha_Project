@@ -43,12 +43,13 @@
 
             <!-- 제목 -->
             <TextView
-                android:layout_width="wrap_content"
+                android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="4dp"
-                android:fontFamily="sans-serif-medium"
+                android:layout_weight="1"
+                android:gravity="center"
+                android:paddingEnd="48dp"
                 android:text="회원가입"
-                android:textColor="@color/medimate_text_main"
+                android:textColor="@color/text_primary"
                 android:textSize="22sp"
                 android:textStyle="bold" />
 

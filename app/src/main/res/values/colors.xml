@@ -18,9 +18,10 @@
 
 
     <!-- 캘린더 -->
-    <color name="calendar_selected">#FF5D7567</color>
+    <color name="calendar_selected">#FF6E8979</color>
     <color name="calendar_on_selected">#FFFFFFFF</color>
     <color name="calendar_today_ring">#FF6E8979</color>
+    <color name="calendar_sunday">#B0483F</color>
     <color name="calendar_dot">#FF5D7567</color>
 
 
@@ -28,9 +29,9 @@
     <color name="medimate_green">#727D73</color>
     <color name="medimate_icon_green">#60796D</color>
 
-    <!-- 기존보다 밝게 -->
-    <color name="medimate_icon_background">#F6F9F6</color>
-    <color name="medimate_bottom_green">#F3F7F3</color>
+    <!-- JE 원래 디자인 값 -->
+    <color name="medimate_icon_background">#EFF5F0</color>
+    <color name="medimate_bottom_green">#EAF2EA</color>
 
     <color name="text_primary">#222222</color>
     <!-- 흰 바탕에서 대비 4.5:1 이상이 되도록 진하게 (전에는 #A7A7A7, 2.4:1) -->
@@ -41,21 +42,21 @@
 
     <!-- 약 봉투 분석 -->
     <color name="medicine_bag_green">#4F6F5D</color>
-    <color name="medicine_bag_background">#EEF3EF</color>
-    <color name="medicine_bag_border">#D5E0D8</color>
+    <color name="medicine_bag_background">#DDE8E0</color>
+    <color name="medicine_bag_border">#BACDBF</color>
     <color name="medicine_bag_box_background">#60796D</color>
 
 
     <!-- 알약 분석 -->
     <color name="pill_analysis_green">#3F5D63</color>
-    <color name="pill_analysis_background">#EDF2F3</color>
-    <color name="pill_analysis_border">#D4E0E2</color>
+    <color name="pill_analysis_background">#D3E0E3</color>
+    <color name="pill_analysis_border">#AFC2C7</color>
 
 
     <!-- 홈 / 복약알림 UI -->
 
-    <!-- 전체 배경 -->
-    <color name="medimate_bg">#FFFFFF</color>
+    <!-- 전체 배경 (크림색) -->
+    <color name="medimate_bg">#FDFCF9</color>
 
     <!-- 주요 포인트 세이지 -->
     <color name="medimate_sage">#6E8979</color>
@@ -63,17 +64,17 @@
     <!-- 진한 세이지 -->
     <color name="medimate_sage_dark">#5D7567</color>
 
-    <!-- 기존보다 더 밝은 연한 배경 -->
-    <color name="medimate_sage_soft">#F5F8F5</color>
+    <!-- 연한 카드 / 기능 배경 -->
+    <color name="medimate_sage_soft">#EEF2EC</color>
 
     <!-- 아주 연한 보조 배경 -->
-    <color name="medimate_sage_soft2">#FAFBF9</color>
+    <color name="medimate_sage_soft2">#F4F6F2</color>
 
     <!-- 일반 카드 -->
-    <color name="medimate_card">#FFFFFF</color>
+    <color name="medimate_card">#FFFDFC</color>
 
     <!-- 카드 테두리 -->
-    <color name="medimate_border">#E7EBE7</color>
+    <color name="medimate_border">#E1E5DF</color>
 
     <!-- 메인 글씨 -->
     <color name="medimate_text_main">#292D2A</color>
@@ -82,12 +83,15 @@
     <color name="medimate_text_sub">#666D69</color>
 
     <!-- 하단 네비게이션 비활성 -->
+    <!-- 반복 요일 버튼: 고르지 않은 요일 (JE 디자인의 회색 원) -->
+    <color name="medimate_day_unselected">#E6E5EA</color>
+
     <color name="medimate_nav_inactive">#6B716D</color>
 
     <!-- 하단 네비게이션에서 지금 화면의 탭 (비활성 탭과 뚜렷이 구분되게 진하게) -->
     <color name="medimate_nav_active">#3E5F4F</color>
 
     <!-- 진행률 배경 -->
-    <color name="medimate_progress_track">#EDF1ED</color>
+    <color name="medimate_progress_track">#E0E6DF</color>
 
 </resources>

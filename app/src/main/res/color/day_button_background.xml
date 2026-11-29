@@ -9,6 +9,6 @@
 
     <!-- 기본 상태 -->
     <item
-        android:color="@color/medimate_card" />
+        android:color="@color/medimate_day_unselected" />
 
 </selector>

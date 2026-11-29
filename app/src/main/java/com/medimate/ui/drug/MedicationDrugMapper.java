@@ -27,7 +27,8 @@ public final class MedicationDrugMapper {
                 isBlank(storage) ? sectionText(info, DrugSection.STORAGE) : storage.trim(),
                 description.isEmpty() ? Drug.NO_OFFICIAL_INFO : description,
                 sectionText(info, DrugSection.CAUTION),
-                fullText(info, DrugSection.CAUTION));
+                fullText(info, DrugSection.CAUTION),
+                sectionText(info, DrugSection.INGREDIENT));
     }
 
     /** 서버에서 정보를 받지 못했을 때: 가진 값만으로 만든다 */

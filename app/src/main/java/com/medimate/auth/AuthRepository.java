@@ -14,7 +14,6 @@ import com.google.firebase.auth.AuthResult;
 import com.google.firebase.auth.EmailAuthProvider;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseAuthInvalidCredentialsException;
-import com.google.firebase.auth.FirebaseAuthInvalidUserException;
 import com.google.firebase.auth.FirebaseAuthRecentLoginRequiredException;
 import com.google.firebase.auth.FirebaseAuthUserCollisionException;
 import com.google.firebase.auth.FirebaseAuthWeakPasswordException;
@@ -45,7 +44,6 @@ public class AuthRepository {
     static final String MSG_BAD_EMAIL = "이메일 형식이 올바르지 않아요.";
     static final String MSG_SIGNUP_FAILED = "가입하지 못했어요. 다시 시도해 주세요.";
     static final String MSG_RESET_FAILED = "비밀번호 변경 메일을 보내지 못했어요. 다시 시도해 주세요.";
-    static final String MSG_LOGIN_WRONG = "이메일이나 비밀번호가 맞지 않아요. 다시 확인해 주세요.";
     static final String MSG_TOO_MANY = "여러 번 틀려서 잠시 막혔어요. 조금 뒤에 다시 시도해 주세요.";
     static final String MSG_CURRENT_PASSWORD_WRONG = "현재 비밀번호가 맞지 않아요.";
     static final String MSG_PASSWORD_CHANGE_FAILED = "비밀번호를 바꾸지 못했어요. 다시 시도해 주세요.";
@@ -112,36 +110,6 @@ public class AuthRepository {
             }
             callback.onSuccess(task.getResult().getUser(), true);
         });
-    }
-
-    /**
-     * 이메일·비밀번호로 로그인한다 (회원가입 화면에서 이메일로 가입한 사용자).
-     * 이메일·비밀번호는 로그에 남기지 않는다.
-     */
-    public void signInWithEmail(String email, String password, AuthCallback callback) {
-        auth.signInWithEmailAndPassword(email.trim(), password).addOnCompleteListener(task -> {
-            if (!task.isSuccessful() || task.getResult() == null || task.getResult().getUser() == null) {
-                Exception e = task.getException();
-                Log.e(TAG, "이메일 로그인 실패: " + (e == null ? "unknown" : e.getClass().getSimpleName()));
-                callback.onError(emailSignInMessage(e));
-                return;
-            }
-            callback.onSuccess(task.getResult().getUser(), false);
-        });
-    }
-
-    static String emailSignInMessage(@Nullable Exception e) {
-        if (e instanceof FirebaseNetworkException) {
-            return MSG_NETWORK;
-        }
-        if (e instanceof FirebaseTooManyRequestsException) {
-            return MSG_TOO_MANY;
-        }
-        // 없는 계정인지 비밀번호가 틀렸는지는 구분해서 알려 주지 않는다 (계정이 있는지 알아내는 데 쓰일 수 있다)
-        if (e instanceof FirebaseAuthInvalidCredentialsException || e instanceof FirebaseAuthInvalidUserException) {
-            return MSG_LOGIN_WRONG;
-        }
-        return MSG_FAILED;
     }
 
     /**

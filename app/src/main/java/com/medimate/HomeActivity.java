@@ -121,7 +121,7 @@ public class HomeActivity extends AppCompatActivity {
 
         String time = DoseText.time(dose.time);
         title.setText(getString(R.string.home_dose_title, periodOf(dose)));
-        detail.setText(getString(R.string.home_dose_detail, time, dose.drugName, dose.dosage));
+        detail.setText(getString(R.string.home_dose_detail, DoseText.clock(dose.time), dose.drugName, dose.dosage));
 
         boolean taken = dose.status == DoseItem.Status.TAKEN;
         take.setText(taken ? R.string.home_dose_taken : R.string.home_dose_take);

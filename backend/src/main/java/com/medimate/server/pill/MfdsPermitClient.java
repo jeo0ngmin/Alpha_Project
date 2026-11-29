@@ -21,15 +21,16 @@ import com.medimate.server.common.MedimateProperties;
 
 /**
  * 식약처 의약품 제품 허가정보(DrugPrdtPrmsnInfoService08). e약은요에 없는 약(주로 전문의약품)의
- * 효능효과·용법용량·사용상의 주의사항·저장방법 원문을 읽는다. 키는 e약은요와 같은 공공데이터 키를 쓰고 로그에 남기지 않는다.
+ * 효능효과·용법용량·사용상의 주의사항·저장방법 원문과 원료성분을 읽는다. 키는 e약은요와 같은 공공데이터 키를 쓰고 로그에 남기지 않는다.
  */
 @Component
 public class MfdsPermitClient {
 
     /** 허가 문서에서 뽑은 글. 없는 항목은 null */
-    public record PermitInfo(String efficacy, String usage, String precaution, String storage) {
+    /** ingredients: 원료성분을 읽기 좋게 정리한 글 ("총량: …" 한 줄 + 성분마다 한 줄) */
+    public record PermitInfo(String efficacy, String usage, String precaution, String storage, String ingredients) {
         public boolean isEmpty() {
-            return efficacy == null && usage == null && precaution == null && storage == null;
+            return efficacy == null && usage == null && precaution == null && storage == null && ingredients == null;
         }
     }
 
@@ -94,7 +95,8 @@ public class MfdsPermitClient {
                 return Optional.empty();
             }
             PermitInfo info = new PermitInfo(docText(value(first, "EE_DOC_DATA")), docText(value(first, "UD_DOC_DATA")),
-                    docText(value(first, "NB_DOC_DATA")), plain(value(first, "STORAGE_METHOD")));
+                    docText(value(first, "NB_DOC_DATA")), plain(value(first, "STORAGE_METHOD")),
+                    ingredients(value(first, "MATERIAL_NAME")));
             return info.isEmpty() ? Optional.empty() : Optional.of(info);
         } catch (Exception e) {
             throw new MfdsClient.UnavailableException("허가정보 응답 해석 실패: " + e.getClass().getSimpleName());
@@ -149,6 +151,67 @@ public class MfdsPermitClient {
                 lines.add(text);
             }
         }
+    }
+
+    /**
+     * 원료성분(MATERIAL_NAME)을 읽기 좋은 글로 바꾼다. 원문은 성분마다 ";"로, 항목은 "|"로 나뉜다.
+     * 예: "총량 : 1정201.1밀리그램|성분명 : 암로디핀베실산염|분량 : 6.94|단위 : 밀리그램|규격 : EP|성분정보 : 암로디핀으로서 5mg"
+     * → "총량: 1정201.1밀리그램" 한 줄 + "암로디핀베실산염 6.94 밀리그램 (암로디핀으로서 5mg)". 값은 바꾸지 않는다.
+     */
+    public static String ingredients(String raw) {
+        if (raw == null) {
+            return null;
+        }
+        List<String> lines = new ArrayList<>();
+        String total = null;
+        for (String one : raw.split(";")) {
+            String name = null;
+            String amount = null;
+            String unit = null;
+            String note = null;
+            for (String field : one.split("\\|")) {
+                int colon = field.indexOf(':');
+                if (colon < 0) {
+                    continue;
+                }
+                String key = field.substring(0, colon).trim();
+                String val = plain(field.substring(colon + 1));
+                if (val == null) {
+                    continue;
+                }
+                switch (key) {
+                    case "총량" -> total = total == null ? val : total;
+                    case "성분명" -> name = val;
+                    case "분량" -> amount = val;
+                    case "단위" -> unit = val;
+                    case "성분정보" -> note = val;
+                    default -> {
+                        // 규격(KP, USP …)·비고는 화면에 쓰지 않는다
+                    }
+                }
+            }
+            if (name == null) {
+                continue;
+            }
+            StringBuilder line = new StringBuilder(name);
+            if (amount != null) {
+                line.append(' ').append(amount);
+                if (unit != null) {
+                    line.append(' ').append(unit);
+                }
+            }
+            if (note != null) {
+                line.append(" (").append(note).append(')');
+            }
+            lines.add(line.toString());
+        }
+        if (lines.isEmpty()) {
+            return null;
+        }
+        if (total != null) {
+            lines.add(0, "총량: " + total);
+        }
+        return String.join("\n", lines);
     }
 
     /** HTML 태그·엔티티를 지우고 공백을 정리한다 */

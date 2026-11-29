@@ -18,6 +18,7 @@ public class Drug implements Serializable {
     private final String description;  // e약은요 효능
     private final String warning;      // e약은요 경고 + 주의사항 (허가정보면 중요한 항목만)
     private final String warningFull;  // 허가정보 주의사항 원문 전체. 고른 것이 없으면 ""
+    private final String ingredient;   // 허가정보 원료성분. 없으면 ""
 
     public Drug(String name, String entpName, String itemSeq, String dosage, String storage,
                 String description, String warning) {
@@ -26,6 +27,11 @@ public class Drug implements Serializable {
 
     public Drug(String name, String entpName, String itemSeq, String dosage, String storage,
                 String description, String warning, String warningFull) {
+        this(name, entpName, itemSeq, dosage, storage, description, warning, warningFull, "");
+    }
+
+    public Drug(String name, String entpName, String itemSeq, String dosage, String storage,
+                String description, String warning, String warningFull, String ingredient) {
         this.name = name;
         this.entpName = entpName;
         this.itemSeq = itemSeq;
@@ -34,6 +40,7 @@ public class Drug implements Serializable {
         this.description = description;
         this.warning = warning;
         this.warningFull = warningFull == null ? "" : warningFull;
+        this.ingredient = ingredient == null ? "" : ingredient;
     }
 
     public String getName() {
@@ -67,6 +74,11 @@ public class Drug implements Serializable {
     /** 주의사항 원문 전체("전체 보기"). 없으면 "" */
     public String getWarningFull() {
         return warningFull;
+    }
+
+    /** 약 성분 (식약처 허가정보의 원료성분). 없으면 "" */
+    public String getIngredient() {
+        return ingredient;
     }
 
     /** e약은요에서 찾았는지 */

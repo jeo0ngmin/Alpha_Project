@@ -18,6 +18,25 @@ public final class DoseText {
     private DoseText() {
     }
 
+    private static final DateTimeFormatter CLOCK = DateTimeFormatter.ofPattern("a hh:mm", Locale.KOREAN);
+    private static final DateTimeFormatter MONTH_ONLY = DateTimeFormatter.ofPattern("M월", Locale.KOREAN);
+    private static final DateTimeFormatter SHORT_DATE = DateTimeFormatter.ofPattern("M월 d일 (E)", Locale.KOREAN);
+
+    /** 버튼·목록에 보이는 시각. JE 디자인처럼 "오전 08:00". 읽어 줄 때는 time()을 쓴다 */
+    public static String clock(LocalTime time) {
+        return time.format(CLOCK);
+    }
+
+    /** 달력 카드의 "11월" */
+    public static String monthOnly(LocalDate date) {
+        return date.format(MONTH_ONLY);
+    }
+
+    /** "11월 10일 (화)" */
+    public static String shortDate(LocalDate date) {
+        return date.format(SHORT_DATE);
+    }
+
     /** 복용법 참고 줄에 쓸 짧은 글의 최대 길이 */
     static final int BRIEF_DOSAGE_MAX = 60;
 

@@ -13,13 +13,13 @@ import java.util.List;
 public class CalendarRangeTest {
 
     @Test
-    public void 주간은_일요일부터_7일이고_선택한_날짜를_포함한다() {
-        LocalDate monday = LocalDate.of(2026, 11, 2);
-        List<LocalDate> week = CalendarRange.week(monday);
+    public void 주간은_월요일부터_7일이고_선택한_날짜를_포함한다() {
+        LocalDate sunday = LocalDate.of(2026, 11, 15);
+        List<LocalDate> week = CalendarRange.week(sunday);
         assertEquals(7, week.size());
-        assertEquals(LocalDate.of(2026, 11, 1), week.get(0));
-        assertEquals(DayOfWeek.SUNDAY, week.get(0).getDayOfWeek());
-        assertTrue(week.contains(monday));
+        assertEquals(LocalDate.of(2026, 11, 9), week.get(0));
+        assertEquals(DayOfWeek.MONDAY, week.get(0).getDayOfWeek());
+        assertEquals(sunday, week.get(6));
     }
 
     @Test
@@ -29,8 +29,8 @@ public class CalendarRangeTest {
             assertEquals(0, grid.size() % 7);
             assertTrue(grid.contains(month.atDay(1)));
             assertTrue(grid.contains(month.atEndOfMonth()));
-            assertEquals(DayOfWeek.SUNDAY, grid.get(0).getDayOfWeek());
-            assertEquals(DayOfWeek.SATURDAY, grid.get(grid.size() - 1).getDayOfWeek());
+            assertEquals(DayOfWeek.MONDAY, grid.get(0).getDayOfWeek());
+            assertEquals(DayOfWeek.SUNDAY, grid.get(grid.size() - 1).getDayOfWeek());
         }
     }
 }

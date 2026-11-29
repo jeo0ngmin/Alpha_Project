@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 
+<!-- JE 원래 디자인: 가운데 제목, 알약 로고, 간편 로그인 버튼 3개, 회원가입 -->
 <androidx.constraintlayout.widget.ConstraintLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
@@ -25,240 +26,136 @@
         app:tint="@color/medimate_icon_green" />
 
 
-    <!-- 화면 제목 -->
+    <!-- 화면 제목 (가운데) -->
     <TextView
         android:id="@+id/tv_title"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginStart="4dp"
-        android:fontFamily="sans-serif-medium"
         android:text="로그인"
-        android:textColor="@color/medimate_text_main"
+        android:textColor="@color/text_primary"
         android:textSize="22sp"
         android:textStyle="bold"
         app:layout_constraintBottom_toBottomOf="@id/btn_back"
-        app:layout_constraintStart_toEndOf="@id/btn_back"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="@id/btn_back" />
 
 
-    <!-- 내용: 작은 화면이나 키보드가 올라왔을 때 밀어 볼 수 있게 한다 -->
-    <androidx.core.widget.NestedScrollView
-        android:layout_width="0dp"
-        android:layout_height="0dp"
-        android:clipToPadding="false"
-        android:fillViewport="true"
-        app:layout_constraintBottom_toBottomOf="parent"
+    <!-- 알약 로고 -->
+    <FrameLayout
+        android:id="@+id/logo_container"
+        android:layout_width="110dp"
+        android:layout_height="110dp"
+        android:layout_marginTop="62dp"
+        android:background="@drawable/bg_icon_circle"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@id/btn_back">
 
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:gravity="center_horizontal"
-            android:orientation="vertical"
-            android:paddingStart="22dp"
-            android:paddingEnd="22dp"
-            android:paddingBottom="24dp">
+        <ImageView
+            android:layout_width="56dp"
+            android:layout_height="56dp"
+            android:layout_gravity="center"
+            android:contentDescription="@string/medimate_logo"
+            android:src="@drawable/ic_capsule" />
+
+    </FrameLayout>
 
 
-            <!-- 거북이 + 알약 로고 -->
-            <ImageView
-                android:id="@+id/img_login_logo"
-                android:layout_width="96dp"
-                android:layout_height="96dp"
-                android:layout_marginTop="4dp"
-                android:contentDescription="@string/medimate_logo"
-                android:scaleType="fitCenter"
-                android:src="@drawable/ic_welcome_logo" />
+    <!-- Medimate -->
+    <TextView
+        android:id="@+id/tv_medimate"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="12dp"
+        android:text="Medimate"
+        android:textColor="@color/medimate_icon_green"
+        android:textSize="28sp"
+        android:textStyle="bold"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/logo_container" />
 
 
-            <!-- Medimate -->
-            <TextView
-                android:id="@+id/tv_medimate"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
-                android:fontFamily="sans-serif-medium"
-                android:text="Medimate"
-                android:textColor="@color/medimate_sage_dark"
-                android:textSize="29sp"
-                android:textStyle="bold" />
+    <!-- 간편 로그인 -->
+    <TextView
+        android:id="@+id/tv_simple_login"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="44dp"
+        android:text="간편 로그인"
+        android:textColor="@color/text_secondary"
+        android:textSize="14sp"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/tv_medimate" />
 
 
-            <!-- 간편 로그인 -->
-            <TextView
-                android:id="@+id/tv_simple_login"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="18dp"
-                android:gravity="center"
-                android:text="간편 로그인"
-                android:textColor="@color/medimate_text_sub"
-                android:textSize="15sp" />
+    <!-- Google 로그인 -->
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/btn_google"
+        android:layout_width="0dp"
+        android:layout_height="56dp"
+        android:layout_marginStart="36dp"
+        android:layout_marginTop="16dp"
+        android:layout_marginEnd="36dp"
+        android:text="Google로 로그인하기"
+        android:textColor="@color/text_primary"
+        app:backgroundTint="@color/white"
+        app:cornerRadius="14dp"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/tv_simple_login"
+        app:strokeColor="@color/card_border"
+        app:strokeWidth="1dp" />
 
 
-            <!-- Google 로그인 -->
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/btn_google"
-                android:layout_width="match_parent"
-                android:layout_height="54dp"
-                android:layout_marginTop="12dp"
-                android:text="Google로 로그인하기"
-                android:textAllCaps="false"
-                android:textColor="@color/medimate_text_main"
-                android:textSize="14sp"
-                app:backgroundTint="@color/medimate_card"
-                app:cornerRadius="16dp"
-                app:strokeColor="@color/medimate_border"
-                app:strokeWidth="1dp" />
+    <!-- 카카오 로그인 -->
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/btn_kakao"
+        android:layout_width="0dp"
+        android:layout_height="56dp"
+        android:layout_marginTop="12dp"
+        android:text="카카오로 로그인하기"
+        android:textColor="#241817"
+        app:backgroundTint="#FEE502"
+        app:cornerRadius="14dp"
+        app:layout_constraintEnd_toEndOf="@id/btn_google"
+        app:layout_constraintStart_toStartOf="@id/btn_google"
+        app:layout_constraintTop_toBottomOf="@id/btn_google" />
 
 
-            <!-- 카카오 로그인 -->
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/btn_kakao"
-                android:layout_width="match_parent"
-                android:layout_height="54dp"
-                android:layout_marginTop="10dp"
-                android:text="카카오로 로그인하기"
-                android:textAllCaps="false"
-                android:textColor="#241817"
-                android:textSize="14sp"
-                app:backgroundTint="#FEE500"
-                app:cornerRadius="16dp" />
+    <!-- 휴대폰 번호 로그인 -->
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/btn_phone"
+        android:layout_width="0dp"
+        android:layout_height="56dp"
+        android:layout_marginTop="12dp"
+        android:text="휴대폰 번호로 로그인"
+        android:textColor="@color/text_primary"
+        app:backgroundTint="#EEEEEE"
+        app:cornerRadius="14dp"
+        app:layout_constraintEnd_toEndOf="@id/btn_google"
+        app:layout_constraintStart_toStartOf="@id/btn_google"
+        app:layout_constraintTop_toBottomOf="@id/btn_kakao" />
 
 
-            <!-- 휴대폰 번호 로그인 -->
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/btn_phone"
-                android:layout_width="match_parent"
-                android:layout_height="54dp"
-                android:layout_marginTop="10dp"
-                android:text="휴대폰 번호로 로그인"
-                android:textAllCaps="false"
-                android:textColor="@color/medimate_sage_dark"
-                android:textSize="14sp"
-                app:backgroundTint="@color/medimate_sage_soft"
-                app:cornerRadius="16dp" />
-
-
-            <!-- 이메일 로그인: 회원가입 화면에서 이메일로 가입한 사용자용 -->
-            <TextView
-                android:id="@+id/tv_email_login"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="18dp"
-                android:gravity="center"
-                android:text="@string/login_email_section"
-                android:textColor="@color/medimate_text_sub"
-                android:textSize="15sp" />
-
-            <com.google.android.material.textfield.TextInputLayout
-                android:id="@+id/til_login_email"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
-                android:hint="@string/login_email_hint"
-                app:boxBackgroundMode="outline"
-                app:boxCornerRadiusBottomEnd="14dp"
-                app:boxCornerRadiusBottomStart="14dp"
-                app:boxCornerRadiusTopEnd="14dp"
-                app:boxCornerRadiusTopStart="14dp"
-                app:boxStrokeColor="@color/medimate_sage">
-
-                <com.google.android.material.textfield.TextInputEditText
-                    android:id="@+id/et_login_email"
-                    android:layout_width="match_parent"
-                    android:layout_height="56dp"
-                    android:autofillHints="emailAddress"
-                    android:imeOptions="actionNext"
-                    android:inputType="textEmailAddress" />
-
-            </com.google.android.material.textfield.TextInputLayout>
-
-            <com.google.android.material.textfield.TextInputLayout
-                android:id="@+id/til_login_password"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="10dp"
-                android:hint="@string/login_password_hint"
-                app:boxBackgroundMode="outline"
-                app:boxCornerRadiusBottomEnd="14dp"
-                app:boxCornerRadiusBottomStart="14dp"
-                app:boxCornerRadiusTopEnd="14dp"
-                app:boxCornerRadiusTopStart="14dp"
-                app:boxStrokeColor="@color/medimate_sage"
-                app:endIconMode="password_toggle">
-
-                <com.google.android.material.textfield.TextInputEditText
-                    android:id="@+id/et_login_password"
-                    android:layout_width="match_parent"
-                    android:layout_height="56dp"
-                    android:autofillHints="password"
-                    android:imeOptions="actionDone"
-                    android:inputType="textPassword" />
-
-            </com.google.android.material.textfield.TextInputLayout>
-
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/btn_email_login"
-                android:layout_width="match_parent"
-                android:layout_height="56dp"
-                android:layout_marginTop="12dp"
-                android:text="@string/login_email_button"
-                android:textAllCaps="false"
-                android:textColor="@color/white"
-                android:textSize="16sp"
-                app:backgroundTint="@color/medimate_sage_dark"
-                app:cornerRadius="16dp" />
-
-            <TextView
-                android:id="@+id/tv_forgot_password"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:gravity="center"
-                android:minHeight="48dp"
-                android:paddingStart="12dp"
-                android:paddingEnd="12dp"
-                android:text="@string/login_forgot_password"
-                android:textColor="@color/medimate_sage_dark"
-                android:textSize="14sp" />
-
-
-            <!-- 회원가입 -->
-            <LinearLayout
-                android:id="@+id/layout_signup"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:gravity="center"
-                android:orientation="horizontal">
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="아직 계정이 없으신가요?"
-                    android:textColor="@color/medimate_text_sub"
-                    android:textSize="14sp" />
-
-                <TextView
-                    android:id="@+id/tv_signup"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:gravity="center"
-                    android:minWidth="48dp"
-                    android:minHeight="48dp"
-                    android:paddingStart="8dp"
-                    android:paddingEnd="8dp"
-                    android:text="회원가입"
-                    android:textColor="@color/medimate_sage_dark"
-                    android:textSize="14sp"
-                    android:textStyle="bold" />
-
-            </LinearLayout>
-
-        </LinearLayout>
-
-    </androidx.core.widget.NestedScrollView>
+    <!-- 회원가입 (누르는 영역 48dp) -->
+    <TextView
+        android:id="@+id/tv_signup"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="16dp"
+        android:gravity="center"
+        android:minWidth="88dp"
+        android:minHeight="48dp"
+        android:text="회원가입"
+        android:textColor="@color/medimate_icon_green"
+        android:textSize="15sp"
+        android:textStyle="bold"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/btn_phone" />
 
 
 </androidx.constraintlayout.widget.ConstraintLayout>
