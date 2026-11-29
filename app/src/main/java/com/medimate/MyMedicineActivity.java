@@ -4,11 +4,11 @@ import android.os.Bundle;
 import android.view.View;
 import android.widget.TextView;
 
-import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.medimate.data.MyDrugRepository;
 import com.medimate.data.MyDrugRepository.MyDrug;
 import com.medimate.data.firestore.FirestoreMyDrugRepository;
@@ -151,7 +151,7 @@ public class MyMedicineActivity extends AppCompatActivity {
     private void confirmRemove(MyDrug drug) {
         String message = getString(R.string.my_medicine_remove_message, drug.name);
         tts.speak(message);
-        new AlertDialog.Builder(this)
+        new MaterialAlertDialogBuilder(this)
                 .setTitle(R.string.my_medicine_remove_title)
                 .setMessage(message)
                 .setPositiveButton(R.string.my_medicine_remove, (d, w) -> remove(drug))

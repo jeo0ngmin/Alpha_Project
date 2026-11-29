@@ -7,11 +7,7 @@ import android.widget.Button;
 import android.widget.EditText;
 import android.widget.TextView;
 
-import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AppCompatActivity;
-import androidx.core.graphics.Insets;
-import androidx.core.view.ViewCompat;
-import androidx.core.view.WindowInsetsCompat;
 
 import com.google.firebase.auth.FirebaseUser;
 import com.medimate.HomeActivity;
@@ -51,8 +47,6 @@ public class PhoneLoginActivity extends AppCompatActivity {
 
         super.onCreate(savedInstanceState);
 
-        EdgeToEdge.enable(this);
-
         setContentView(
                 R.layout.activity_phone_login
         );
@@ -62,25 +56,8 @@ public class PhoneLoginActivity extends AppCompatActivity {
         // 시스템 바 / 키보드 여백
         // =========================
 
-        ViewCompat.setOnApplyWindowInsetsListener(
-                findViewById(R.id.phone_login_root),
-                (v, insets) -> {
-
-                    Insets systemBars =
-                            insets.getInsets(
-                                    WindowInsetsCompat.Type.systemBars()
-                                            | WindowInsetsCompat.Type.ime()
-                            );
-
-                    v.setPadding(
-                            systemBars.left,
-                            systemBars.top,
-                            systemBars.right,
-                            systemBars.bottom
-                    );
-
-                    return insets;
-                }
+        EdgeToEdgeHelper.padForSystemBars(
+                findViewById(R.id.phone_login_root)
         );
 
 

@@ -24,6 +24,8 @@ import com.google.android.material.snackbar.Snackbar;
 import com.medimate.data.medication.MedicationRepository;
 import com.medimate.reminder.ReminderStatus;
 import com.medimate.tts.TtsManager;
+import com.medimate.ui.BottomNav;
+import com.medimate.ui.AnalysisChooser;
 import com.medimate.ui.EdgeToEdgeHelper;
 import com.medimate.ui.schedule.CalendarDayAdapter;
 import com.medimate.ui.schedule.DoseActions;
@@ -44,7 +46,7 @@ public class MedicationReminderActivity extends AppCompatActivity {
     private static final long REFRESH_INTERVAL_MS = 30_000;
 
     private static final String MSG_LOGIN_REQUIRED =
-            "복약 일정은 구글이나 전화번호로 로그인하면 쓸 수 있어요. 카카오 로그인은 아직 지원하지 않아요.";
+            "복약 일정은 구글, 전화번호, 이메일로 로그인하면 쓸 수 있어요. 카카오 로그인은 아직 지원하지 않아요.";
     private static final String MSG_SYNC_RETRY = "다시 저장하고 있어요.";
 
     private final Handler handler = new Handler(Looper.getMainLooper());
@@ -131,9 +133,7 @@ public class MedicationReminderActivity extends AppCompatActivity {
     }
 
     private void bindBottomNav() {
-        TextView reminderText = findViewById(R.id.tv_nav_reminder);
-        reminderText.setTextColor(getColor(R.color.medimate_sage_dark));
-        findViewById(R.id.iv_nav_reminder).setAlpha(1f);
+        BottomNav.highlight(this, R.id.iv_nav_reminder, R.id.tv_nav_reminder);
 
         findViewById(R.id.nav_home).setOnClickListener(v -> {
             startActivity(new Intent(this, HomeActivity.class)
@@ -141,8 +141,7 @@ public class MedicationReminderActivity extends AppCompatActivity {
             finish();
         });
         findViewById(R.id.nav_reminder).setOnClickListener(v -> { });
-        findViewById(R.id.nav_analysis).setOnClickListener(v ->
-                startActivity(new Intent(this, PillCaptureActivity.class)));
+        findViewById(R.id.nav_analysis).setOnClickListener(v -> AnalysisChooser.show(this, tts));
         findViewById(R.id.nav_chatbot).setOnClickListener(v ->
                 startActivity(new Intent(this, ChatbotActivity.class)));
     }

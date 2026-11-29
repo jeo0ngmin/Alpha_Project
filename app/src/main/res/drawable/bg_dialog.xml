@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 대화창 바탕: 흰색, 둥근 모서리 (Material 확인 창과 같은 28dp) -->
+<inset xmlns:android="http://schemas.android.com/apk/res/android"
+    android:insetLeft="16dp"
+    android:insetRight="16dp">
+    <shape android:shape="rectangle">
+        <solid android:color="@color/medimate_card" />
+        <corners android:radius="28dp" />
+    </shape>
+</inset>

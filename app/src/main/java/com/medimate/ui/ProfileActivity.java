@@ -2,46 +2,43 @@ package com.medimate.ui;
 
 import android.content.Intent;
 import android.os.Bundle;
+import android.view.View;
 import android.widget.TextView;
 
-import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AppCompatActivity;
-import androidx.core.graphics.Insets;
-import androidx.core.view.ViewCompat;
-import androidx.core.view.WindowInsetsCompat;
 
 import com.google.firebase.auth.FirebaseUser;
+import com.medimate.ChangePasswordActivity;
 import com.medimate.R;
 import com.medimate.auth.AuthRepository;
+import com.medimate.auth.KakaoSignInHelper;
 import com.medimate.auth.PhoneAuthHelper;
-import com.medimate.tts.TtsManager;
 import com.medimate.data.UserRepository;
+import com.medimate.tts.TtsManager;
 
-/** 내 정보 (JE 화면, README 10-2 B5): 로그인 방식·이메일·전화번호 표시, 비밀번호 변경 메일, 로그아웃, 탈퇴. */
+/** 내 정보 (JE 화면, README 10-2 B5): 로그인 방식·이메일·전화번호 표시, 비밀번호 변경, 로그아웃, 탈퇴. */
 public class ProfileActivity extends AppCompatActivity {
 
     private static final String MSG_NO_PASSWORD = "구글, 전화번호, 카카오로 로그인하면 비밀번호가 없어서 바꿀 비밀번호가 없어요.";
-    private static final String MSG_RESET_SENT = "비밀번호 변경 메일을 보냈어요. 메일함을 확인해 주세요.";
 
     private TtsManager tts;
+    private View root;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        EdgeToEdge.enable(this);
         setContentView(R.layout.activity_profile);
-        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.profile_root), (v, insets) -> {
-            Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
-            v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
-            return insets;
-        });
+        root = findViewById(R.id.profile_root);
+        EdgeToEdgeHelper.padForSystemBars(root);
 
         tts = new TtsManager(this);
         AuthRepository auth = new AuthRepository();
         FirebaseUser user = auth.currentUser();
-        // JE 화면의 "아이디 표시" 칸에 로그인 방식을 보여 준다
-        TextView method = findViewById(R.id.btn_id);
-        method.setText(getString(R.string.profile_login_method, methodLabel(user)));
+
+        findViewById(R.id.btn_back).setOnClickListener(v -> finish());
+
+        // JE 화면의 "아이디 표시" 칸에 로그인 방식을 보여 준다. 누르면 읽어 준다
+        bindInfo(R.id.btn_id, getString(R.string.profile_login_method, methodLabel(user)));
 
         // 이메일·전화번호 칸: 실제 값을 보여 주고, 누르면 읽어 준다
         String email = user == null ? null : user.getEmail();
@@ -49,8 +46,8 @@ public class ProfileActivity extends AppCompatActivity {
         bindInfo(R.id.btn_email, getString(R.string.profile_email, orNone(email)));
         bindInfo(R.id.btn_phone, getString(R.string.profile_phone, orNone(phone)));
 
-        // 비밀번호 변경: 이메일로 가입한 사용자에게만 변경 메일을 보낸다
-        findViewById(R.id.btn_password).setOnClickListener(v -> changePassword(auth, user));
+        // 비밀번호 변경: 이메일로 가입한 사용자만 비밀번호가 있다
+        findViewById(R.id.btn_password).setOnClickListener(v -> changePassword(user));
 
         findViewById(R.id.btn_logout).setOnClickListener(v -> signOut(auth));
 
@@ -68,23 +65,14 @@ public class ProfileActivity extends AppCompatActivity {
         return value == null || value.isEmpty() ? getString(R.string.profile_none) : value;
     }
 
-    private void changePassword(AuthRepository auth, FirebaseUser user) {
+    private void changePassword(FirebaseUser user) {
         if (user == null || !UserRepository.PROVIDER_EMAIL.equals(AuthRepository.providerOf(user))
                 || user.getEmail() == null) {
-            tts.speak(MSG_NO_PASSWORD);
+            // 음성만 내면 눌러도 아무 일이 없는 것처럼 보여서 화면에도 띄운다
+            Notice.say(root, tts, MSG_NO_PASSWORD);
             return;
         }
-        auth.sendPasswordReset(user.getEmail(), new AuthRepository.ResultCallback() {
-            @Override
-            public void onSuccess() {
-                tts.speak(MSG_RESET_SENT);
-            }
-
-            @Override
-            public void onError(String message) {
-                tts.speak(message);
-            }
-        });
+        startActivity(new Intent(this, ChangePasswordActivity.class));
     }
 
     private void signOut(AuthRepository auth) {
@@ -98,8 +86,9 @@ public class ProfileActivity extends AppCompatActivity {
 
     private String methodLabel(FirebaseUser user) {
         if (user == null) {
-            // Firebase 사용자가 아니면 카카오 로그인이다 (README 7-5)
-            return getString(R.string.profile_method_kakao);
+            // Firebase 사용자가 아니면 카카오 로그인이다 (README 7-5). 카카오 토큰도 없으면 로그인하지 않은 것
+            return getString(new KakaoSignInHelper().hasToken()
+                    ? R.string.profile_method_kakao : R.string.profile_method_none);
         }
         switch (AuthRepository.providerOf(user)) {
             case UserRepository.PROVIDER_GOOGLE:

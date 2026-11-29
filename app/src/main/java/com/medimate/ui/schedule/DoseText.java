@@ -18,6 +18,33 @@ public final class DoseText {
     private DoseText() {
     }
 
+    /** 복용법 참고 줄에 쓸 짧은 글의 최대 길이 */
+    static final int BRIEF_DOSAGE_MAX = 60;
+
+    /**
+     * 허가정보 용법·용량처럼 수십 줄인 원문을 참고 줄에 넣을 만큼 짧게 줄인다.
+     * 내용을 바꾸지 않고 앞부분만 쓰며, 잘랐으면 끝에 "…"을 붙인다.
+     */
+    public static String briefDosage(String dosage) {
+        if (dosage == null) {
+            return "";
+        }
+        String text = dosage.trim().replaceAll("\\s+", " ");
+        if (text.length() <= BRIEF_DOSAGE_MAX) {
+            return text;
+        }
+        String head = text.substring(0, BRIEF_DOSAGE_MAX);
+        // 되도록 문장이나 낱말 끝에서 자른다
+        int cut = Math.max(head.lastIndexOf(". "), head.lastIndexOf(", "));
+        if (cut < BRIEF_DOSAGE_MAX / 2) {
+            cut = head.lastIndexOf(' ') - 1;
+        }
+        if (cut < BRIEF_DOSAGE_MAX / 2) {
+            cut = BRIEF_DOSAGE_MAX - 1;
+        }
+        return head.substring(0, cut + 1).trim().replaceAll("[.,]$", "") + "…";
+    }
+
     public static String time(LocalTime time) {
         return time.format(TIME);
     }

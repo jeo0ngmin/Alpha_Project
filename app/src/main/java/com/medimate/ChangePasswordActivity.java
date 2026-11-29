@@ -1,14 +1,31 @@
 package com.medimate;
 
 import android.os.Bundle;
-import android.widget.Toast;
+import android.view.View;
 
 import androidx.appcompat.app.AppCompatActivity;
 
 import com.google.android.material.textfield.TextInputEditText;
 import com.google.android.material.textfield.TextInputLayout;
+import com.medimate.auth.AuthRepository;
+import com.medimate.auth.SignupValidator;
+import com.medimate.tts.TtsManager;
+import com.medimate.ui.EdgeToEdgeHelper;
+import com.medimate.ui.Notice;
 
+/**
+ * 비밀번호 변경 (개인 정보 → 비밀번호 변경, 이메일로 가입한 사용자만).
+ * 현재 비밀번호로 본인 확인을 한 뒤 새 비밀번호로 바꾼다. 안내는 화면과 음성으로 함께 한다.
+ */
 public class ChangePasswordActivity extends AppCompatActivity {
+
+    private static final String MSG_CURRENT_EMPTY = "현재 비밀번호를 입력해 주세요.";
+    private static final String MSG_NEW_EMPTY = "새 비밀번호를 입력해 주세요.";
+    private static final String MSG_SAME = "현재 비밀번호와 다른 비밀번호를 입력해 주세요.";
+    private static final String MSG_CONFIRM_EMPTY = "새 비밀번호를 다시 입력해 주세요.";
+    private static final String MSG_MISMATCH = "새 비밀번호가 일치하지 않습니다.";
+    private static final String MSG_CHANGING = "비밀번호를 바꾸고 있어요.";
+    private static final String MSG_CHANGED = "비밀번호를 바꿨어요.";
 
     private TextInputLayout tilCurrentPassword;
     private TextInputLayout tilNewPassword;
@@ -18,178 +35,107 @@ public class ChangePasswordActivity extends AppCompatActivity {
     private TextInputEditText etNewPassword;
     private TextInputEditText etConfirmPassword;
 
+    private View root;
+    private View changeButton;
+    private TtsManager tts;
+    private final AuthRepository auth = new AuthRepository();
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-
         setContentView(R.layout.activity_change_password);
 
+        // 시스템 바·키보드 여백 + 밝은 배경용 상태바 아이콘
+        root = findViewById(R.id.change_password_root);
+        EdgeToEdgeHelper.padForSystemBars(root);
 
-        // =========================
-        // View 연결
-        // =========================
+        tts = new TtsManager(this);
 
-        tilCurrentPassword =
-                findViewById(R.id.til_current_password);
+        tilCurrentPassword = findViewById(R.id.til_current_password);
+        tilNewPassword = findViewById(R.id.til_new_password);
+        tilConfirmPassword = findViewById(R.id.til_confirm_password);
 
-        tilNewPassword =
-                findViewById(R.id.til_new_password);
+        etCurrentPassword = findViewById(R.id.et_current_password);
+        etNewPassword = findViewById(R.id.et_new_password);
+        etConfirmPassword = findViewById(R.id.et_confirm_password);
 
-        tilConfirmPassword =
-                findViewById(R.id.til_confirm_password);
+        findViewById(R.id.btn_back).setOnClickListener(v -> finish());
 
-
-        etCurrentPassword =
-                findViewById(R.id.et_current_password);
-
-        etNewPassword =
-                findViewById(R.id.et_new_password);
-
-        etConfirmPassword =
-                findViewById(R.id.et_confirm_password);
-
-
-        // =========================
-        // 뒤로가기
-        // =========================
-
-        findViewById(R.id.btn_back)
-                .setOnClickListener(v -> finish());
-
-
-        // =========================
-        // 비밀번호 변경
-        // =========================
-
-        findViewById(R.id.btn_change_password)
-                .setOnClickListener(v ->
-                        validateAndChangePassword()
-                );
+        changeButton = findViewById(R.id.btn_change_password);
+        changeButton.setOnClickListener(v -> validateAndChangePassword());
     }
 
-
-    // =========================
-    // 입력 검증
-    // =========================
-
     private void validateAndChangePassword() {
+        String currentPassword = getText(etCurrentPassword);
+        String newPassword = getText(etNewPassword);
+        String confirmPassword = getText(etConfirmPassword);
 
-        String currentPassword =
-                getText(etCurrentPassword);
-
-        String newPassword =
-                getText(etNewPassword);
-
-        String confirmPassword =
-                getText(etConfirmPassword);
-
-
-        // 기존 오류 초기화
         tilCurrentPassword.setError(null);
         tilNewPassword.setError(null);
         tilConfirmPassword.setError(null);
 
-
-        // =========================
-        // 현재 비밀번호
-        // =========================
-
         if (currentPassword.isEmpty()) {
-
-            tilCurrentPassword.setError(
-                    "현재 비밀번호를 입력해 주세요."
-            );
-
+            fail(tilCurrentPassword, MSG_CURRENT_EMPTY);
             return;
         }
-
-
-        // =========================
-        // 새 비밀번호
-        // =========================
-
         if (newPassword.isEmpty()) {
-
-            tilNewPassword.setError(
-                    "새 비밀번호를 입력해 주세요."
-            );
-
+            fail(tilNewPassword, MSG_NEW_EMPTY);
             return;
         }
-
-
-        // 기존 비밀번호와 같은 경우
         if (currentPassword.equals(newPassword)) {
-
-            tilNewPassword.setError(
-                    "현재 비밀번호와 다른 비밀번호를 입력해 주세요."
-            );
-
+            fail(tilNewPassword, MSG_SAME);
             return;
         }
-
-
-        // =========================
-        // 새 비밀번호 확인
-        // =========================
-
+        // 가입할 때와 같은 비밀번호 규칙 (8자 이상, 영문·숫자 함께)
+        String rule = SignupValidator.checkPassword(newPassword);
+        if (rule != null) {
+            fail(tilNewPassword, rule);
+            return;
+        }
         if (confirmPassword.isEmpty()) {
-
-            tilConfirmPassword.setError(
-                    "새 비밀번호를 다시 입력해 주세요."
-            );
-
+            fail(tilConfirmPassword, MSG_CONFIRM_EMPTY);
             return;
         }
-
-
-        // 비밀번호 불일치
         if (!newPassword.equals(confirmPassword)) {
-
-            tilConfirmPassword.setError(
-                    "새 비밀번호가 일치하지 않습니다."
-            );
-
+            fail(tilConfirmPassword, MSG_MISMATCH);
             return;
         }
 
+        changeButton.setEnabled(false);
+        tts.speak(MSG_CHANGING);
+        auth.changePassword(currentPassword, newPassword, new AuthRepository.ResultCallback() {
+            @Override
+            public void onSuccess() {
+                changeButton.setEnabled(true);
+                etCurrentPassword.setText("");
+                etNewPassword.setText("");
+                etConfirmPassword.setText("");
+                Notice.say(root, tts, MSG_CHANGED);
+            }
 
-        /*
-         * 현재 단계:
-         * 화면 + 입력 검증까지만 구현.
-         *
-         * 추후:
-         * 1. 현재 비밀번호 서버 검증
-         * 2. 새 비밀번호 변경 API 호출
-         * 3. 변경 성공 처리
-         */
-
-
-        Toast.makeText(
-                this,
-                "비밀번호 변경 정보를 확인했습니다.",
-                Toast.LENGTH_SHORT
-        ).show();
+            @Override
+            public void onError(String message) {
+                changeButton.setEnabled(true);
+                Notice.say(root, tts, message);
+            }
+        });
     }
 
+    /** 해당 칸에 오류를 표시하고 읽어 준다 */
+    private void fail(TextInputLayout layout, String message) {
+        layout.setError(message);
+        layout.requestFocus();
+        tts.speak(message);
+    }
 
-    // =========================
-    // EditText 문자열 가져오기
-    // =========================
+    private String getText(TextInputEditText editText) {
+        // 비밀번호는 앞뒤 공백도 글자로 본다 (가입·로그인과 같게)
+        return editText.getText() == null ? "" : editText.getText().toString();
+    }
 
-    private String getText(
-            TextInputEditText editText
-    ) {
-
-        if (editText.getText() == null) {
-
-            return "";
-        }
-
-        return editText
-                .getText()
-                .toString()
-                .trim();
+    @Override
+    protected void onDestroy() {
+        tts.shutdown();
+        super.onDestroy();
     }
 }

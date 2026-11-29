@@ -5,6 +5,8 @@ import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
 
+import com.medimate.ui.EdgeToEdgeHelper;
+
 import com.google.android.material.textfield.TextInputEditText;
 import com.google.android.material.textfield.TextInputLayout;
 
@@ -24,6 +26,9 @@ public class ChangePhoneActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
 
         setContentView(R.layout.activity_change_phone);
+
+        // 시스템 바·키보드 여백 + 밝은 배경용 상태바 아이콘
+        EdgeToEdgeHelper.padForSystemBars(findViewById(R.id.change_phone_root));
 
 
         // =========================

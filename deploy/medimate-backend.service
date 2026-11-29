@@ -1,0 +1,19 @@
+# 백엔드 (API + 시연용 웹앱 /app/). Caddy가 https로 받아 여기(127.0.0.1:8080)로 넘긴다.
+[Unit]
+Description=Medimate backend
+After=network-online.target medimate-pill.service
+Wants=network-online.target
+
+[Service]
+User=ubuntu
+# 키 파일 기본 위치(../pill-classifier/.mfds_service_key)가 맞도록 backend 폴더에서 실행한다
+WorkingDirectory=/opt/medimate/backend
+EnvironmentFile=/etc/medimate/medimate.env
+Environment=PILL_BASE_URL=http://127.0.0.1:8000
+Environment=MEDIMATE_STORAGE_DIR=/opt/medimate/backend/data/files
+ExecStart=/usr/bin/java -Xmx1g -jar /opt/medimate/backend/medimate-backend.jar --server.address=127.0.0.1
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#FFFFFF">
+  <meta name="description" content="사진으로 약을 알려 주고 읽어 주는 복약 도우미 (시연용 웹 버전)">
+  <title>Medimate</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon-192.png">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- 화면 읽기 프로그램이 진행·결과 안내를 읽도록 한다 -->
+  <div id="announcer" class="sr-only" aria-live="polite"></div>
+  <main id="screen" tabindex="-1"></main>
+  <div id="dialog-root"></div>
+  <script type="module" src="app.js"></script>
+</body>
+</html>

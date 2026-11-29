@@ -3,6 +3,7 @@ package com.medimate.auth;
 import android.content.Context;
 import android.util.Log;
 
+import com.kakao.sdk.auth.AuthApiClient;
 import com.kakao.sdk.auth.model.OAuthToken;
 import com.kakao.sdk.common.model.ClientError;
 import com.kakao.sdk.common.model.ClientErrorCause;
@@ -78,6 +79,11 @@ public class KakaoSignInHelper {
             }
             return Unit.INSTANCE;
         });
+    }
+
+    /** 이 기기에 카카오 로그인 토큰이 남아 있는지 (서버에 묻지 않고 기기에 저장된 값만 본다) */
+    public boolean hasToken() {
+        return AuthApiClient.getInstance().hasToken();
     }
 
     /** 로그아웃 (README 7-6). 실패해도 토큰은 지워진다. */

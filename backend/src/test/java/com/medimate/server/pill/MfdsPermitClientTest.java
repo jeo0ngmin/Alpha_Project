@@ -123,4 +123,19 @@ class MfdsPermitClientTest {
         assertThatThrownBy(() -> failing.fetch("1")).isInstanceOf(MfdsClient.UnavailableException.class)
                 .hasMessageNotContaining("test-key");
     }
+
+    @Test
+    void 내용이_항목_제목에만_있는_효능효과도_읽는다() {
+        // 실제 응답(클로그렐정 200703654): 문단 없이 <ARTICLE title="..." />로 닫힌다
+        String xml = """
+                <DOC title="효능효과" type="EE">
+                  <SECTION title="">
+                    <ARTICLE title="1. 허혈뇌졸중이 있는 성인 환자에서 증상의 개선" />
+                    <ARTICLE title="2. 급성관상동맥증후군[PCI 포함]의 개선" />
+                  </SECTION>
+                </DOC>""";
+
+        assertThat(MfdsPermitClient.docText(xml))
+                .isEqualTo("1. 허혈뇌졸중이 있는 성인 환자에서 증상의 개선\n2. 급성관상동맥증후군[PCI 포함]의 개선");
+    }
 }

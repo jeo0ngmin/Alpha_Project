@@ -8,6 +8,8 @@ import android.widget.TextView;
 import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.medimate.ui.schedule.DoseText;
+
 import java.util.List;
 
 public class MedicineAdapter
@@ -58,7 +60,7 @@ public class MedicineAdapter
         Medicine medicine = medicineList.get(position);
 
         holder.tvName.setText(medicine.getName());
-        holder.tvInfo.setText(medicine.getInfo());
+        holder.tvInfo.setText(DoseText.briefDosage(medicine.getInfo()));
         // 복용법이 없으면 빈 줄을 남기지 않는다 (이름이 위로 치우치지 않게)
         boolean noInfo = medicine.getInfo() == null || medicine.getInfo().trim().isEmpty();
         holder.tvInfo.setVisibility(noInfo ? View.GONE : View.VISIBLE);

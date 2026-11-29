@@ -33,7 +33,8 @@
     <color name="medimate_bottom_green">#F3F7F3</color>
 
     <color name="text_primary">#222222</color>
-    <color name="text_secondary">#A7A7A7</color>
+    <!-- 흰 바탕에서 대비 4.5:1 이상이 되도록 진하게 (전에는 #A7A7A7, 2.4:1) -->
+    <color name="text_secondary">#666D69</color>
 
     <color name="card_border">#E5E8E5</color>
 
@@ -78,10 +79,13 @@
     <color name="medimate_text_main">#292D2A</color>
 
     <!-- 보조 글씨 -->
-    <color name="medimate_text_sub">#7A817C</color>
+    <color name="medimate_text_sub">#666D69</color>
 
     <!-- 하단 네비게이션 비활성 -->
-    <color name="medimate_nav_inactive">#909591</color>
+    <color name="medimate_nav_inactive">#6B716D</color>
+
+    <!-- 하단 네비게이션에서 지금 화면의 탭 (비활성 탭과 뚜렷이 구분되게 진하게) -->
+    <color name="medimate_nav_active">#3E5F4F</color>
 
     <!-- 진행률 배경 -->
     <color name="medimate_progress_track">#EDF1ED</color>

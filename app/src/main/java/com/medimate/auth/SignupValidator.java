@@ -24,6 +24,25 @@ public final class SignupValidator {
 
     @Nullable
     public static String check(String email, String password, String confirm, boolean termsAgreed) {
+        String problem = checkEmail(email);
+        if (problem == null) {
+            problem = checkPassword(password);
+        }
+        if (problem != null) {
+            return problem;
+        }
+        if (!password.equals(confirm)) {
+            return MSG_PASSWORD_MISMATCH;
+        }
+        if (!termsAgreed) {
+            return MSG_TERMS;
+        }
+        return null;
+    }
+
+    /** 이메일 칸만 검사한다 (로그인 화면에서도 쓴다) */
+    @Nullable
+    public static String checkEmail(String email) {
         String e = email == null ? "" : email.trim();
         if (e.isEmpty()) {
             return MSG_EMAIL_EMPTY;
@@ -31,18 +50,18 @@ public final class SignupValidator {
         if (!EMAIL.matcher(e).matches()) {
             return MSG_EMAIL_FORMAT;
         }
+        return null;
+    }
+
+    /** 새 비밀번호 규칙만 검사한다 (비밀번호 변경 화면에서도 쓴다) */
+    @Nullable
+    public static String checkPassword(String password) {
         String p = password == null ? "" : password;
         if (p.length() < MIN_PASSWORD) {
             return MSG_PASSWORD_SHORT;
         }
         if (!p.matches(".*[A-Za-z].*") || !p.matches(".*\\d.*")) {
             return MSG_PASSWORD_MIX;
-        }
-        if (!p.equals(confirm)) {
-            return MSG_PASSWORD_MISMATCH;
-        }
-        if (!termsAgreed) {
-            return MSG_TERMS;
         }
         return null;
     }

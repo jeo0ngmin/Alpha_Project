@@ -109,4 +109,14 @@ public class ClaudeSymptomAnalyzerParseTest {
         assertNull(ClaudeSymptomAnalyzer.parse("{\"concerns\":[", VOCAB));
         assertNull(ClaudeSymptomAnalyzer.parse("", VOCAB));
     }
+
+    @Test
+    public void 서버_오류는_다시_말해_달라고_하지_않는다() {
+        // 503(AI를 쓸 수 없음)에 "말씀을 이해하지 못했어요"라고 하면 사용자가 계속 다시 말하게 된다
+        assertEquals(ClaudeSymptomAnalyzer.MSG_UNAVAILABLE, ClaudeSymptomAnalyzer.messageFor(503));
+        assertEquals(ClaudeSymptomAnalyzer.MSG_UNAVAILABLE, ClaudeSymptomAnalyzer.messageFor(500));
+        assertEquals(ClaudeSymptomAnalyzer.MSG_UNAVAILABLE, ClaudeSymptomAnalyzer.messageFor(400));
+        assertEquals(ClaudeSymptomAnalyzer.MSG_BUSY, ClaudeSymptomAnalyzer.messageFor(429));
+        assertEquals(ClaudeSymptomAnalyzer.MSG_SIGN_IN, ClaudeSymptomAnalyzer.messageFor(401));
+    }
 }

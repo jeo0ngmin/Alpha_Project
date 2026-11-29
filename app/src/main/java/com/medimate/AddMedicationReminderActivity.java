@@ -240,6 +240,26 @@ public class AddMedicationReminderActivity extends AppCompatActivity {
     }
 
 
+
+    private static void clearErrorOnInput(TextInputEditText input, TextInputLayout layout) {
+        input.addTextChangedListener(new android.text.TextWatcher() {
+            @Override
+            public void beforeTextChanged(CharSequence s, int start, int count, int after) {
+            }
+
+            @Override
+            public void onTextChanged(CharSequence s, int start, int before, int count) {
+                if (layout.getError() != null) {
+                    layout.setError(null);
+                }
+            }
+
+            @Override
+            public void afterTextChanged(android.text.Editable s) {
+            }
+        });
+    }
+
     private void bindViews() {
 
         nameLayout =
@@ -261,6 +281,10 @@ public class AddMedicationReminderActivity extends AppCompatActivity {
                 findViewById(
                         R.id.et_dose
                 );
+
+        // 다시 입력하기 시작하면 빨간 오류 표시를 지운다
+        clearErrorOnInput(nameInput, nameLayout);
+        clearErrorOnInput(dosageInput, dosageLayout);
 
         timeChips =
                 findViewById(
@@ -517,10 +541,7 @@ public class AddMedicationReminderActivity extends AppCompatActivity {
             if (!drug.getDosage().isEmpty()) {
 
                 dosageLayout.setHelperText(
-                        getString(
-                                R.string.schedule_dosage_ocr_hint,
-                                drug.getDosage()
-                        )
+                        getString(R.string.schedule_dosage_ocr_hint, DoseText.briefDosage(drug.getDosage()))
                 );
             }
         }
@@ -754,6 +775,12 @@ public class AddMedicationReminderActivity extends AppCompatActivity {
                     )
             );
 
+            // 지우기(✕)를 누르는 영역이 48dp가 되도록 칩 높이와 아이콘 둘레를 키운다
+            chip.setChipMinHeight(48 * density);
+            chip.setCloseIconSize(24 * density);
+            chip.setCloseIconStartPadding(6 * density);
+            chip.setCloseIconEndPadding(6 * density);
+
 
             chip.setTextColor(
                     getColor(
@@ -978,6 +1005,7 @@ public class AddMedicationReminderActivity extends AppCompatActivity {
         DatePickerDialog dialog =
                 new DatePickerDialog(
                         this,
+                        R.style.ThemeOverlay_Medimate_DatePicker,
                         (
                                 view,
                                 year,

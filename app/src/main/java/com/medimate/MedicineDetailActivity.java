@@ -7,9 +7,9 @@ import android.view.View;
 import android.widget.ImageButton;
 import android.widget.TextView;
 
-import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.medimate.data.MyDrugRepository;
 import com.medimate.data.firestore.FirestoreMyDrugRepository;
 import com.medimate.data.medication.MedicationRepository;
@@ -29,11 +29,10 @@ public class MedicineDetailActivity extends AppCompatActivity {
     /** 화면을 열 때 읽어 줄 안내 (알약 식별 결과 등). 없으면 읽지 않는다 */
     public static final String EXTRA_ANNOUNCE = "announce";
     private static final String MSG_EMPTY = "봉투와 공식 자료에서 찾지 못했어요. 약사에게 확인해 주세요.";
-    private static final String MSG_NO_INGREDIENT = "성분 정보는 아직 제공하지 않아요. 약사에게 확인해 주세요.";
     private static final String MSG_SAVED = "%s, 내 약에 저장했어요.";
     private static final int SPEAK_MAX_CHARS = 300;
     private static final String MSG_LONG = "내용이 길어서 앞부분만 읽었어요. 나머지는 화면에서 보거나 약사에게 물어봐 주세요.";
-    private static final String MSG_LOGIN_REQUIRED = "내 약과 복용 알림은 구글이나 전화번호로 로그인하면 쓸 수 있어요.";
+    private static final String MSG_LOGIN_REQUIRED = "내 약과 복약 알림은 구글, 전화번호, 이메일로 로그인하면 쓸 수 있어요.";
 
     private TtsManager tts;
 
@@ -72,7 +71,8 @@ public class MedicineDetailActivity extends AppCompatActivity {
             tts.speak(announce);
         }
 
-        findViewById(R.id.card_ingredient).setOnClickListener(v -> show("약 성분", MSG_NO_INGREDIENT));
+        // 성분 정보는 아직 받아 오지 않는다. 눌러도 "제공하지 않아요"만 나오는 칸은 보이지 않게 둔다
+        findViewById(R.id.card_ingredient).setVisibility(View.GONE);
         findViewById(R.id.card_description).setOnClickListener(v -> show("약 설명", drug.getDescription()));
         findViewById(R.id.card_dosage).setOnClickListener(v -> show("복용방법", drug.getDosage()));
         findViewById(R.id.card_storage).setOnClickListener(v -> show("보관방법", drug.getStorage()));
@@ -124,7 +124,7 @@ public class MedicineDetailActivity extends AppCompatActivity {
         }
         String body = drug.getWarning().trim();
         tts.speak("주의사항 중 꼭 알아야 할 것입니다. " + spokenPart(body));
-        new AlertDialog.Builder(this)
+        new MaterialAlertDialogBuilder(this)
                 .setTitle("주의사항 (중요한 것만)")
                 .setMessage(body)
                 .setPositiveButton("닫기", null)
@@ -135,7 +135,7 @@ public class MedicineDetailActivity extends AppCompatActivity {
     private void show(String title, String text) {
         String body = text == null || text.trim().isEmpty() ? MSG_EMPTY : text.trim();
         tts.speak(title + "입니다. " + spokenPart(body));
-        new AlertDialog.Builder(this)
+        new MaterialAlertDialogBuilder(this)
                 .setTitle(title)
                 .setMessage(body)
                 .setPositiveButton("닫기", null)

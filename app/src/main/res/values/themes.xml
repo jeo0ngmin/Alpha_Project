@@ -4,7 +4,8 @@
     <!-- Medimate 기본 테마 -->
     <!-- ========================= -->
 
-    <style name="Base.Theme.Medimate" parent="Theme.Material3.DayNight.NoActionBar">
+    <!-- 화면이 모두 밝은 색으로 그려져 있어서 기기가 다크 모드여도 밝은 테마로 고정한다 -->
+    <style name="Base.Theme.Medimate" parent="Theme.Material3.Light.NoActionBar">
 
         <!-- JE 메인 세이지 -->
         <item name="colorPrimary">@color/medimate_sage</item>
@@ -29,12 +30,92 @@
         <item name="colorSurface">@color/medimate_bg</item>
         <item name="colorOnSurface">@color/medimate_text_main</item>
 
+        <!-- 화면 바탕. 지정하지 않으면 Material 기본 분홍빛이 시스템 바 뒤에 비친다 -->
+        <item name="android:colorBackground">@color/medimate_bg</item>
+        <item name="android:windowBackground">@color/medimate_bg</item>
+        <item name="colorOnBackground">@color/medimate_text_main</item>
+
+        <!-- 대화창·메뉴·시간 선택 창 바탕. 지정하지 않으면 Material 기본 연보라가 된다 -->
+        <item name="colorSurfaceContainerLowest">@color/medimate_card</item>
+        <item name="colorSurfaceContainerLow">@color/medimate_card</item>
+        <item name="colorSurfaceContainer">@color/medimate_card</item>
+        <item name="colorSurfaceContainerHigh">@color/medimate_card</item>
+        <item name="colorSurfaceContainerHighest">@color/medimate_sage_soft</item>
+        <item name="colorSurfaceVariant">@color/medimate_sage_soft</item>
+        <item name="colorOnSurfaceVariant">@color/medimate_text_sub</item>
+        <item name="colorSurfaceBright">@color/medimate_bg</item>
+        <item name="colorSurfaceDim">@color/medimate_sage_soft</item>
+
         <!-- 테두리 -->
         <item name="colorOutline">@color/medimate_border</item>
+        <item name="colorOutlineVariant">@color/medimate_border</item>
 
         <!-- 기본 Android 컨트롤 포인트 색 -->
         <item name="android:colorAccent">@color/medimate_sage</item>
 
+        <!-- 대화창·날짜 선택·안내 띠 모양 통일 -->
+        <item name="materialAlertDialogTheme">@style/ThemeOverlay.Medimate.Dialog</item>
+        <item name="materialCalendarTheme">@style/ThemeOverlay.Medimate.Calendar</item>
+        <item name="snackbarStyle">@style/Widget.Medimate.Snackbar</item>
+        <item name="snackbarTextViewStyle">@style/Widget.Medimate.SnackbarText</item>
+
+        <!-- 앱을 켤 때 잠깐 보이는 시스템 시작 화면 -->
+        <item
+            name="android:windowSplashScreenBackground"
+            tools:targetApi="31">@color/medimate_bg</item>
+        <item
+            name="android:windowSplashScreenAnimatedIcon"
+            tools:targetApi="31">@drawable/ic_launcher_foreground</item>
+
+    </style>
+
+
+    <!-- 확인 창: 흰 바탕, 둥근 모서리, 세이지 버튼 글씨 -->
+    <style name="ThemeOverlay.Medimate.Dialog" parent="ThemeOverlay.Material3.MaterialAlertDialog">
+        <item name="elevationOverlayEnabled">false</item>
+        <item name="materialAlertDialogBodyTextStyle">@style/Medimate.DialogBody</item>
+        <item name="colorSurface">@color/medimate_card</item>
+        <item name="colorSurfaceContainerHigh">@color/medimate_card</item>
+        <item name="colorPrimary">@color/medimate_sage_dark</item>
+        <item name="colorOnSurface">@color/medimate_text_main</item>
+        <item name="colorOnSurfaceVariant">@color/medimate_text_main</item>
+        <item name="android:colorAccent">@color/medimate_sage_dark</item>
+    </style>
+
+    <!-- 확인 창 본문: 기본 14sp는 작아서 키운다 -->
+    <style name="Medimate.DialogBody" parent="MaterialAlertDialog.Material3.Body.Text">
+        <item name="android:textSize">17sp</item>
+        <item name="android:textColor">@color/medimate_text_main</item>
+        <item name="android:lineSpacingMultiplier">1.2</item>
+    </style>
+
+    <!-- 날짜 선택 창 -->
+    <style name="ThemeOverlay.Medimate.Calendar" parent="ThemeOverlay.Material3.MaterialCalendar">
+        <item name="elevationOverlayEnabled">false</item>
+        <item name="colorSurface">@color/medimate_card</item>
+        <item name="colorSurfaceContainerHigh">@color/medimate_card</item>
+        <item name="colorPrimary">@color/medimate_sage_dark</item>
+        <item name="colorOnSurface">@color/medimate_text_main</item>
+        <item name="colorOnSurfaceVariant">@color/medimate_text_main</item>
+    </style>
+
+    <!-- 복약 기간 날짜 선택 창(안드로이드 기본 달력)도 같은 모양으로 -->
+    <style name="ThemeOverlay.Medimate.DatePicker" parent="ThemeOverlay.Material3.Dialog">
+        <item name="elevationOverlayEnabled">false</item>
+        <item name="colorPrimary">@color/medimate_sage_dark</item>
+        <item name="android:colorAccent">@color/medimate_sage_dark</item>
+        <item name="colorSurface">@color/medimate_card</item>
+        <item name="android:windowBackground">@drawable/bg_dialog</item>
+        <item name="android:textColorPrimary">@color/medimate_text_main</item>
+    </style>
+
+    <style name="Widget.Medimate.Snackbar" parent="Widget.Material3.Snackbar">
+        <item name="backgroundTint">@color/medimate_sage_dark</item>
+    </style>
+
+    <style name="Widget.Medimate.SnackbarText" parent="Widget.Material3.Snackbar.TextView">
+        <item name="android:textColor">@color/white</item>
+        <item name="android:textSize">16sp</item>
     </style>
 
 
@@ -93,7 +174,7 @@
 
     </style>
 
-    <style name="Medimate.TimePickerTheme" parent="Theme.Material3.DayNight.NoActionBar">
+    <style name="Medimate.TimePickerTheme" parent="Theme.Material3.Light.NoActionBar">
 
         <!-- 시간 숫자 / 오전·오후 글씨 -->
         <item name="android:textColorPrimary">@color/medimate_sage_dark</item>

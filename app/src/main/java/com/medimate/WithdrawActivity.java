@@ -5,6 +5,8 @@ import android.os.Bundle;
 
 import androidx.appcompat.app.AppCompatActivity;
 
+import com.medimate.ui.EdgeToEdgeHelper;
+
 import com.google.firebase.auth.FirebaseUser;
 import com.medimate.auth.AuthRepository;
 import com.medimate.data.UserRepository;
@@ -33,6 +35,9 @@ public class WithdrawActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
 
         setContentView(R.layout.activity_withdraw);
+
+        // 시스템 바·키보드 여백 + 밝은 배경용 상태바 아이콘
+        EdgeToEdgeHelper.padForSystemBars(findViewById(R.id.withdraw_root));
         tts = new TtsManager(this);
 
         // 뒤로가기

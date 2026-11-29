@@ -45,6 +45,7 @@
     <string name="profile_method_google">구글</string>
     <string name="profile_method_kakao">카카오</string>
     <string name="profile_method_unknown">알 수 없음</string>
+    <string name="profile_method_none">로그인 안 됨</string>
     <string name="profile_method_email">이메일</string>
 
     <string name="profile_email">이메일: %1$s</string>
@@ -136,11 +137,11 @@
     <!-- 복약 일정 등록 / 수정 -->
     <!-- ========================= -->
 
-    <string name="schedule_edit_title">복약 일정 수정</string>
+    <string name="schedule_edit_title">복약 알림 수정</string>
 
 
 
-    <string name="schedule_dosage_ocr_hint">약봉투 복용법: %1$s</string>
+    <string name="schedule_dosage_ocr_hint">복용법 참고: %1$s</string>
 
     <string name="schedule_start_date">시작일: %1$s</string>
     <string name="schedule_end_date">종료일: %1$s</string>
@@ -233,7 +234,7 @@
     <!-- ========================= -->
 
     <string name="nav_home">홈</string>
-    <string name="nav_reminder">복약알림</string>
+    <string name="nav_reminder">복약 알림</string>
     <string name="nav_analysis">분석</string>
     <string name="nav_chatbot">챗봇</string>
 
@@ -283,7 +284,7 @@
     <!-- JE 복용 알림 추가 -->
     <!-- ========================= -->
 
-    <string name="add_reminder_title">복용 알림 추가</string>
+    <string name="add_reminder_title">복약 알림 추가</string>
 
     <string name="add_reminder_medicine_info">약 정보</string>
 
@@ -417,24 +418,40 @@
     <string name="home_dose_taken">복용완료</string>
     <string name="home_dose_take_desc">%1$s, %2$s, %3$s. 누르면 복용 완료로 기록해요</string>
     <string name="home_dose_taken_desc">%1$s, %2$s, %3$s. 누르면 복용 완료를 취소할 수 있어요</string>
-    <string name="reminder_screen_title">복약알림</string>
+    <string name="reminder_screen_title">복약 알림</string>
     <string name="reminder_selected_title">선택한 날짜의 복용 일정</string>
-    <string name="reminder_add">+ 복용 알림 추가</string>
+    <string name="reminder_add">+ 복약 알림 추가</string>
     <string name="add_reminder_end_none_desc">종료일 없음. 누르면 종료일을 고를 수 있어요</string>
     <string name="chat_loading">답변을 준비하고 있어요</string>
     <string name="my_medicine_empty">저장한 약이 없어요.</string>
-    <string name="my_medicine_login_required">내 약은 구글이나 전화번호로 로그인하면 쓸 수 있어요.</string>
+    <string name="my_medicine_login_required">내 약은 구글, 전화번호, 이메일로 로그인하면 쓸 수 있어요.</string>
     <string name="my_medicine_count">%d개</string>
     <string name="my_medicine_spoken">내 약이 %d개 있어요. 누르면 자세히 볼 수 있고, 길게 누르면 지울 수 있어요.</string>
     <string name="my_medicine_remove_title">내 약에서 지우기</string>
     <string name="my_medicine_remove_message">%s, 내 약에서 지울까요?</string>
     <string name="my_medicine_remove">지우기</string>
     <string name="detail_add_my_medicine">내 약에 추가</string>
-    <string name="detail_add_reminder">복용 알림 만들기</string>
+    <string name="detail_add_reminder">복약 알림 만들기</string>
     <string name="pill_analyzing_failed">분석하지 못했어요</string>
     <string name="pill_analyzing_retake">다시 찍기</string>
     <string name="pill_result_one">%s로 보여요. 약 설명과 주의사항을 확인해 보세요.</string>
     <string name="pill_candidates_description">비슷한 약이에요. 알약 모양을 비교해 보세요</string>
     <string name="pill_candidates_spoken">비슷한 약이 %d개 있어요. 하나씩 눌러 모양과 정보를 비교해 보세요. 확실하지 않으면 약사에게 확인해 주세요.</string>
+
+
+    <!-- 약봉투 촬영 화면 제목, 하단 "분석" 탭에서 고르기 -->
+    <string name="medicine_bag_capture_title">약 봉투 사진 등록</string>
+    <string name="analysis_choice_title">무엇을 분석할까요?</string>
+    <string name="analysis_choice_message">알약 한 알을 찍거나, 약 봉투를 찍을 수 있어요.</string>
+    <string name="analysis_choice_pill">알약 분석</string>
+    <string name="analysis_choice_bag">약 봉투 분석</string>
+    <string name="analysis_choice_cancel">닫기</string>
+
+    <!-- 이메일 로그인 -->
+    <string name="login_email_section">이메일 로그인</string>
+    <string name="login_email_hint">이메일</string>
+    <string name="login_password_hint">비밀번호</string>
+    <string name="login_email_button">이메일로 로그인</string>
+    <string name="login_forgot_password">비밀번호를 잊으셨나요?</string>
 
 </resources>

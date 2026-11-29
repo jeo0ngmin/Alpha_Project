@@ -17,6 +17,8 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.google.android.material.snackbar.Snackbar;
 import com.medimate.recommend.ProductLinks;
 import com.medimate.tts.TtsManager;
+import com.medimate.ui.BottomNav;
+import com.medimate.ui.AnalysisChooser;
 import com.medimate.ui.EdgeToEdgeHelper;
 import com.medimate.ui.recommend.ChatAdapter;
 import com.medimate.ui.recommend.RecommendChatViewModel;
@@ -97,12 +99,10 @@ public class ChatbotActivity extends AppCompatActivity {
             startActivity(MedicationReminderActivity.newIntent(this, null));
             finish();
         });
-        findViewById(R.id.nav_analysis).setOnClickListener(v ->
-                startActivity(new Intent(this, PillCaptureActivity.class)));
+        findViewById(R.id.nav_analysis).setOnClickListener(v -> AnalysisChooser.show(this, tts));
         // 챗봇은 현재 화면
         findViewById(R.id.nav_chatbot).setOnClickListener(v -> { });
-        TextView chatbotText = findViewById(R.id.tv_nav_chatbot);
-        chatbotText.setTextColor(getColor(R.color.medimate_sage_dark));
+        BottomNav.highlight(this, R.id.iv_nav_chatbot, R.id.tv_nav_chatbot);
     }
 
     /** 빠른 질문 버튼을 누르면 질문 내용을 입력창에 넣는다 */

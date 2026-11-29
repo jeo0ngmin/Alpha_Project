@@ -25,6 +25,17 @@ public class SignupValidatorTest {
     }
 
     @Test
+    public void checksEmailAndPasswordSeparately() {
+        // 로그인 화면(이메일만)과 비밀번호 변경 화면(새 비밀번호만)에서 쓴다
+        assertNull(SignupValidator.checkEmail(" user@example.com "));
+        assertEquals(SignupValidator.MSG_EMAIL_EMPTY, SignupValidator.checkEmail(null));
+        assertEquals(SignupValidator.MSG_EMAIL_FORMAT, SignupValidator.checkEmail("user@"));
+        assertNull(SignupValidator.checkPassword("abcd1234"));
+        assertEquals(SignupValidator.MSG_PASSWORD_SHORT, SignupValidator.checkPassword(null));
+        assertEquals(SignupValidator.MSG_PASSWORD_MIX, SignupValidator.checkPassword("abcdefgh"));
+    }
+
+    @Test
     public void phoneDisplayFormat() {
         assertEquals("010-1234-5678", PhoneAuthHelper.toDisplay("+821012345678"));
         assertEquals("011-123-4567", PhoneAuthHelper.toDisplay("+82111234567"));

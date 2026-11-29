@@ -33,6 +33,10 @@
     {
       "name": "Medications",
       "description": "약품 정보 (식약처 공공데이터)"
+    },
+    {
+      "name": "WebApp",
+      "description": "시연용 웹앱"
     }
   ],
   "security": [
@@ -990,6 +994,48 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ApiResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/web/config": {
+      "get": {
+        "tags": [
+          "WebApp"
+        ],
+        "summary": "시연용 웹앱 설정",
+        "description": "시연용 웹앱(`/app/`)이 처음에 읽는다. 서버 환경변수 `FIREBASE_WEB_API_KEY`와 `FIREBASE_PROJECT_ID`가 있으면 Firebase 웹 로그인 설정을, 없으면 `firebase: null`을 준다(로그인 없이 동작). 로그인 없이 열린다.",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "웹앱 설정",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "firebase": {
+                      "type": "object",
+                      "nullable": true,
+                      "properties": {
+                        "apiKey": {
+                          "type": "string"
+                        },
+                        "authDomain": {
+                          "type": "string"
+                        },
+                        "projectId": {
+                          "type": "string"
+                        },
+                        "appId": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
                 }
               }
             }

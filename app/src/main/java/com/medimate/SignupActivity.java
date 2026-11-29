@@ -14,6 +14,9 @@ import android.widget.EditText;
 
 import androidx.appcompat.app.AppCompatActivity;
 
+import com.medimate.ui.EdgeToEdgeHelper;
+import com.medimate.ui.Notice;
+
 import com.google.firebase.auth.FirebaseUser;
 
 /**
@@ -33,6 +36,9 @@ public class SignupActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
 
         setContentView(R.layout.activity_signup);
+
+        // 시스템 바·키보드 여백 + 밝은 배경용 상태바 아이콘
+        EdgeToEdgeHelper.padForSystemBars(findViewById(R.id.signup_root));
         tts = new TtsManager(this);
 
         // 뒤로가기
@@ -64,7 +70,7 @@ public class SignupActivity extends AppCompatActivity {
 
         String problem = SignupValidator.check(email, password, confirm, terms);
         if (problem != null) {
-            tts.speak(problem);
+            Notice.say(findViewById(R.id.signup_root), tts, problem);
             return;
         }
         findViewById(R.id.btn_signup).setEnabled(false);
@@ -84,7 +90,7 @@ public class SignupActivity extends AppCompatActivity {
             @Override
             public void onError(String message) {
                 findViewById(R.id.btn_signup).setEnabled(true);
-                tts.speak(message);
+                Notice.say(findViewById(R.id.signup_root), tts, message);
             }
         });
     }

@@ -44,6 +44,7 @@ public class ClaudeSymptomAnalyzer implements SymptomAnalyzer {
     static final String MSG_NETWORK = "인터넷 연결을 확인해 주세요.";
     static final String MSG_SIGN_IN = "상담을 하려면 먼저 로그인해 주세요.";
     static final String MSG_BUSY = "요청이 많아요. 잠시 후 다시 말씀해 주세요.";
+    static final String MSG_UNAVAILABLE = "지금은 상담을 할 수 없어요. 잠시 후 다시 시도해 주세요.";
     static final int MAX_AI_SUGGESTIONS = 3;
 
     private final ExecutorService executor = Executors.newSingleThreadExecutor();
@@ -84,17 +85,30 @@ public class ClaudeSymptomAnalyzer implements SymptomAnalyzer {
                 });
             } catch (AnthropicServiceException e) {
                 Log.e(TAG, "Claude HTTP " + e.statusCode());
-                String message = e.statusCode() == 429 ? MSG_BUSY
-                        : e.statusCode() == 401 ? MSG_SIGN_IN : MSG_FAILED;
+                String message = messageFor(e.statusCode());
                 main.post(() -> callback.onError(message));
             } catch (AnthropicIoException e) {
                 Log.e(TAG, "Claude 연결 실패", e);
                 main.post(() -> callback.onError(MSG_NETWORK));
             } catch (RuntimeException e) {
                 Log.e(TAG, "Claude 호출 실패: " + e.getClass().getSimpleName());
-                main.post(() -> callback.onError(MSG_FAILED));
+                main.post(() -> callback.onError(MSG_UNAVAILABLE));
             }
         });
+    }
+
+    /**
+     * 서버·Claude가 오류로 답했을 때의 안내. "말씀을 이해하지 못했어요"는 사용자가 다시 말하면 되는 경우에만 쓰고,
+     * 서버 쪽 문제(키 없음, 장애 등)는 다시 말해도 소용없으므로 따로 알린다.
+     */
+    static String messageFor(int status) {
+        if (status == 401) {
+            return MSG_SIGN_IN;
+        }
+        if (status == 429 || status == 529) {
+            return MSG_BUSY;
+        }
+        return MSG_UNAVAILABLE;
     }
 
     /** @param idToken 서버를 거칠 때 붙이는 Firebase ID 토큰. 직접 호출이면 null */

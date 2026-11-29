@@ -18,6 +18,8 @@ import com.google.android.material.snackbar.Snackbar;
 import com.medimate.data.medication.MedicationRepository;
 import com.medimate.medication.DoseItem;
 import com.medimate.tts.TtsManager;
+import com.medimate.ui.BottomNav;
+import com.medimate.ui.AnalysisChooser;
 import com.medimate.ui.EdgeToEdgeHelper;
 import com.medimate.ui.ProfileActivity;
 import com.medimate.ui.schedule.DoseActions;
@@ -30,7 +32,7 @@ import java.util.List;
 public class HomeActivity extends AppCompatActivity {
 
     private static final String MSG_LOGIN_REQUIRED =
-            "복약 일정은 구글이나 전화번호로 로그인하면 쓸 수 있어요.";
+            "복약 일정은 구글, 전화번호, 이메일로 로그인하면 쓸 수 있어요.";
     private static final String MSG_NO_DOSE = "오늘은 복용할 약이 없어요.";
 
     private TtsManager tts;
@@ -54,10 +56,7 @@ public class HomeActivity extends AppCompatActivity {
         progress = findViewById(R.id.progress_today);
 
         // 현재 홈 탭 강조
-        TextView homeText = findViewById(R.id.tv_nav_home);
-        ImageView homeIcon = findViewById(R.id.iv_nav_home);
-        homeText.setTextColor(getColor(R.color.medimate_sage_dark));
-        homeIcon.setColorFilter(getColor(R.color.medimate_sage_dark));
+        BottomNav.highlight(this, R.id.iv_nav_home, R.id.tv_nav_home);
 
         // 빠른 기능
         findViewById(R.id.card_bag_analysis).setOnClickListener(v ->
@@ -73,8 +72,7 @@ public class HomeActivity extends AppCompatActivity {
         // 하단 네비게이션 (홈은 현재 화면)
         findViewById(R.id.nav_home).setOnClickListener(v -> { });
         findViewById(R.id.nav_reminder).setOnClickListener(v -> openReminder());
-        findViewById(R.id.nav_analysis).setOnClickListener(v ->
-                startActivity(new Intent(this, PillCaptureActivity.class)));
+        findViewById(R.id.nav_analysis).setOnClickListener(v -> AnalysisChooser.show(this, tts));
         findViewById(R.id.nav_chatbot).setOnClickListener(v ->
                 startActivity(new Intent(this, ChatbotActivity.class)));
 

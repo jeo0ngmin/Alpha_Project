@@ -13,19 +13,14 @@
     <uses-permission android:name="android.permission.USE_EXACT_ALARM" />
 
     <application>
-        <!-- [시험용] 홈과 알약 화면 -->
+        <!-- [시험용] 홈과 알약 화면. 홈 화면에 아이콘이 하나 더 생기지 않게 런처에는 올리지 않는다.
+             열 때: adb shell am start -n com.medimate/com.medimate.debugtools.DebugHomeActivity -->
         <activity
             android:name="com.medimate.debugtools.DebugHomeActivity"
             android:label="MediMate 시험"
             android:taskAffinity="com.medimate.debugtools"
             android:exported="true"
-            android:windowSoftInputMode="adjustResize">
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN" />
-
-                <category android:name="android.intent.category.LAUNCHER" />
-            </intent-filter>
-        </activity>
+            android:windowSoftInputMode="adjustResize" />
         <activity
             android:name="com.medimate.pill.PillCaptureActivity"
             android:exported="false"

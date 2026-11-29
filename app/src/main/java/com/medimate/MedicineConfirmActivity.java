@@ -5,6 +5,8 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
+
+import com.medimate.ui.EdgeToEdgeHelper;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
@@ -28,6 +30,9 @@ public class MedicineConfirmActivity extends AppCompatActivity {
         setContentView(
                 R.layout.activity_medicine_confirm
         );
+
+        // 시스템 바·키보드 여백 + 밝은 배경용 상태바 아이콘
+        EdgeToEdgeHelper.padForSystemBars(findViewById(R.id.medicine_confirm_root));
 
 
         // =========================

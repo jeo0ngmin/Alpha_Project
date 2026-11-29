@@ -35,8 +35,9 @@ public class MfdsPermitClient {
 
     private static final String BASE =
             "https://apis.data.go.kr/1471000/DrugPrdtPrmsnInfoService08/getDrugPrdtPrmsnDtlInq08";
-    private static final Pattern ARTICLE = Pattern.compile("<ARTICLE\\s+title=\"([^\"]*)\"[^>]*>(.*?)</ARTICLE>",
-            Pattern.DOTALL);
+    // 효능효과처럼 내용이 제목에만 있고 문단 없이 닫히는 항목(<ARTICLE title="..." />)도 읽는다
+    private static final Pattern ARTICLE = Pattern.compile(
+            "<ARTICLE\\s+title=\"([^\"]*)\"[^>/]*(?:/>|>(.*?)</ARTICLE>)", Pattern.DOTALL);
     private static final Pattern PARAGRAPH = Pattern.compile("<PARAGRAPH[^>]*>(.*?)</PARAGRAPH>", Pattern.DOTALL);
     private static final Pattern CDATA = Pattern.compile("<!\\[CDATA\\[(.*?)]]>", Pattern.DOTALL);
 
@@ -127,7 +128,9 @@ public class MfdsPermitClient {
             if (title != null) {
                 lines.add(title);
             }
-            addParagraphs(article.group(2), lines);
+            if (article.group(2) != null) {
+                addParagraphs(article.group(2), lines);
+            }
         }
         if (!anyArticle) {
             addParagraphs(xml, lines);
