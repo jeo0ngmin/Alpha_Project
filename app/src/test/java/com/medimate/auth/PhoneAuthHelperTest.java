@@ -22,4 +22,13 @@ public class PhoneAuthHelperTest {
         assertNull(PhoneAuthHelper.toE164("02-123-4567"));
         assertNull(PhoneAuthHelper.toE164("0101234"));
     }
+
+    @Test
+    public void phoneDisplayFormat() {
+        // 개인 정보 화면에 보여 주는 전화번호 표기
+        assertEquals("010-1234-5678", PhoneAuthHelper.toDisplay("+821012345678"));
+        assertEquals("011-123-4567", PhoneAuthHelper.toDisplay("+82111234567"));
+        assertEquals("+12025550123", PhoneAuthHelper.toDisplay("+12025550123"));
+        assertNull(PhoneAuthHelper.toDisplay(null));
+    }
 }

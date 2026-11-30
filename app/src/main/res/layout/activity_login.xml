@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 
-<!-- JE 원래 디자인: 가운데 제목, 알약 로고, 간편 로그인 버튼 3개, 회원가입 -->
+<!-- JE 원래 디자인: 가운데 제목, 알약 로고, 간편 로그인 버튼 3개 (회원가입은 없앰: 처음 로그인하면 가입된다) -->
 <androidx.constraintlayout.widget.ConstraintLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
@@ -138,24 +138,6 @@
         app:layout_constraintEnd_toEndOf="@id/btn_google"
         app:layout_constraintStart_toStartOf="@id/btn_google"
         app:layout_constraintTop_toBottomOf="@id/btn_kakao" />
-
-
-    <!-- 회원가입 (누르는 영역 48dp) -->
-    <TextView
-        android:id="@+id/tv_signup"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="16dp"
-        android:gravity="center"
-        android:minWidth="88dp"
-        android:minHeight="48dp"
-        android:text="회원가입"
-        android:textColor="@color/medimate_icon_green"
-        android:textSize="15sp"
-        android:textStyle="bold"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/btn_phone" />
 
 
 </androidx.constraintlayout.widget.ConstraintLayout>

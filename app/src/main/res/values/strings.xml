@@ -46,7 +46,6 @@
     <string name="profile_method_kakao">카카오</string>
     <string name="profile_method_unknown">알 수 없음</string>
     <string name="profile_method_none">로그인 안 됨</string>
-    <string name="profile_method_email">이메일</string>
 
     <string name="profile_email">이메일: %1$s</string>
     <string name="profile_phone">전화번호: %1$s</string>
@@ -94,7 +93,7 @@
     <string name="schedule_taken_recorded">%1$s 복용 완료로 기록했어요.</string>
 
     <string name="schedule_early_title">예정 시각 전이에요</string>
-    <string name="schedule_early_message">%1$s 예정인 %2$s을 지금 복용 완료로 기록할까요?</string>
+    <string name="schedule_early_message">%2$s, %1$s 예정이에요. 지금 복용 완료로 기록할까요?</string>
     <string name="schedule_early_confirm">복용 완료로 기록</string>
 
     <string name="schedule_cancel_title">복용 완료 취소</string>
@@ -377,31 +376,6 @@
     <string name="change_phone_button">전화번호 변경</string>
 
 
-    <!-- ========================= -->
-    <!-- 비밀번호 변경 -->
-    <!-- ========================= -->
-
-    <string name="change_password_title">비밀번호 변경</string>
-
-    <string name="change_password_description">현재 비밀번호를 확인한 후 새로운 비밀번호로 변경해 주세요.</string>
-
-    <string name="change_password_current">현재 비밀번호</string>
-
-    <string name="change_password_current_hint">현재 비밀번호 입력</string>
-
-    <string name="change_password_new">새 비밀번호</string>
-
-    <string name="change_password_new_hint">새 비밀번호 입력</string>
-
-    <string name="change_password_confirm">새 비밀번호 확인</string>
-
-    <string name="change_password_confirm_hint">새 비밀번호 다시 입력</string>
-
-    <string name="change_password_notice">새 비밀번호와 확인 값이 동일한지 확인해 주세요.</string>
-
-    <string name="change_password_button">비밀번호 변경</string>
-
-
 
     <!-- ========================= -->
     <!-- 화면 연결 (홈·복약알림·내 약·알약 분석) -->
@@ -424,7 +398,7 @@
     <string name="add_reminder_end_none_desc">종료일 없음. 누르면 종료일을 고를 수 있어요</string>
     <string name="chat_loading">답변을 준비하고 있어요</string>
     <string name="my_medicine_empty">저장한 약이 없어요.</string>
-    <string name="my_medicine_login_required">내 약은 구글, 전화번호, 이메일로 로그인하면 쓸 수 있어요.</string>
+    <string name="my_medicine_login_required">내 약은 구글이나 전화번호로 로그인하면 쓸 수 있어요.</string>
     <string name="my_medicine_count">%d개</string>
     <string name="my_medicine_spoken">내 약이 %d개 있어요. 누르면 자세히 볼 수 있고, 길게 누르면 지울 수 있어요.</string>
     <string name="my_medicine_remove_title">내 약에서 지우기</string>
@@ -434,7 +408,7 @@
     <string name="detail_add_reminder">복용 알림 만들기</string>
     <string name="pill_analyzing_failed">분석하지 못했어요</string>
     <string name="pill_analyzing_retake">다시 찍기</string>
-    <string name="pill_result_one">%s로 보여요. 약 설명과 주의사항을 확인해 보세요.</string>
+    <string name="pill_result_one">%s 같아요. 약 설명과 주의사항을 확인해 보세요.</string>
     <string name="pill_candidates_description">비슷한 약이에요. 알약 모양을 비교해 보세요</string>
     <string name="pill_candidates_spoken">비슷한 약이 %d개 있어요. 하나씩 눌러 모양과 정보를 비교해 보세요. 확실하지 않으면 약사에게 확인해 주세요.</string>
 

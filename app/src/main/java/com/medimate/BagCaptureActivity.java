@@ -24,6 +24,8 @@ import com.medimate.net.LocalNetworkPermission;
 import com.medimate.pill.ImageCompressor;
 import com.medimate.tts.TtsManager;
 import com.medimate.ui.EdgeToEdgeHelper;
+import com.medimate.ui.LargeText;
+import com.medimate.ui.Notice;
 import com.medimate.ui.scan.ScanViewModel;
 
 import java.io.File;
@@ -68,6 +70,8 @@ public class BagCaptureActivity extends AppCompatActivity {
         setContentView(R.layout.activity_bag_capture);
         // 하단 "약 정보 분석 시작" 버튼이 내비게이션 바에 가리지 않게 한다
         EdgeToEdgeHelper.padForSystemBars(findViewById(R.id.bag_capture_root));
+        // 글씨를 크게 해 둔 기기에서는 카메라·갤러리 버튼을 세로로 쌓는다 (글자가 잘리지 않게)
+        LargeText.stackIfLarge(findViewById(R.id.row_photo_buttons));
         // Android 17부터 10.0.2.2 같은 사설 주소 서버에 연결하려면 로컬 네트워크 권한이 필요하다
         LocalNetworkPermission.requestIfNeeded(this);
 
@@ -85,7 +89,7 @@ public class BagCaptureActivity extends AppCompatActivity {
             if (granted) {
                 takePicture.launch(photoUri());
             } else {
-                say(MSG_CAMERA_DENIED);
+                sayError(MSG_CAMERA_DENIED);
             }
         });
         takePicture = registerForActivityResult(new ActivityResultContracts.TakePicture(), saved -> {
@@ -114,7 +118,7 @@ public class BagCaptureActivity extends AppCompatActivity {
                 .build()));
         buttonStart.setOnClickListener(v -> {
             if (jpeg == null) {
-                say(getString(R.string.select_medicine_bag_first));
+                sayError(getString(R.string.select_medicine_bag_first));
                 return;
             }
             viewModel.start(jpeg);
@@ -126,7 +130,7 @@ public class BagCaptureActivity extends AppCompatActivity {
             buttonStart.setEnabled(!loading && jpeg != null);
         });
         viewModel.getStatus().observe(this, this::say);
-        viewModel.getError().observe(this, this::say);
+        viewModel.getError().observe(this, this::sayError);
         viewModel.getDrugs().observe(this, drugs -> {
             if (drugs == null) {
                 return;
@@ -154,7 +158,7 @@ public class BagCaptureActivity extends AppCompatActivity {
                 bytes = ImageCompressor.toUploadJpeg(getContentResolver(), uri);
             } catch (IOException | RuntimeException e) {
                 Log.e(TAG, "사진 불러오기 실패", e);
-                runOnUiThread(() -> say(MSG_LOAD_FAILED));
+                runOnUiThread(() -> sayError(MSG_LOAD_FAILED));
                 return;
             }
             Bitmap bitmap = BitmapFactory.decodeByteArray(bytes, 0, bytes.length);
@@ -169,10 +173,19 @@ public class BagCaptureActivity extends AppCompatActivity {
         });
     }
 
-    /** 진행·실패 안내는 화면 설명 칸에 보여 주고 읽어 준다 */
+    /** 진행 안내는 화면 설명 칸에 보여 주고 읽어 준다 */
     private void say(String message) {
         description.setText(message);
         tts.speak(message);
+    }
+
+    /** 실패 안내는 설명 칸의 작은 글씨만으로는 놓치기 쉬워서, 화면 아래 안내 띠로도 보여 준다 */
+    private void sayError(String message) {
+        if (message == null || message.isEmpty()) {
+            return;
+        }
+        description.setText(message);
+        Notice.say(findViewById(R.id.bag_capture_root), tts, message);
     }
 
     @Override

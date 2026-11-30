@@ -16,6 +16,7 @@ import com.google.android.material.button.MaterialButton;
 import com.medimate.R;
 import com.medimate.medication.DoseItem;
 import com.medimate.medication.SyncState;
+import com.medimate.ui.LargeText;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -28,8 +29,10 @@ import java.util.function.Consumer;
  */
 public class MedicationCardAdapter extends RecyclerView.Adapter<MedicationCardAdapter.Holder> {
 
-    /** 한 줄에 놓는 시간 버튼 수 */
+    /** 한 줄에 놓는 시간 버튼 수 (JE 디자인) */
     private static final int COLUMNS = 3;
+    /** 글씨를 크게 해 둔 기기에서는 "오전 08:00"이 버튼에 꽉 차서 한 줄에 2개만 놓는다 */
+    private static final int COLUMNS_LARGE_TEXT = 2;
 
     private final Consumer<DoseItem> onDose;
     private final Consumer<DoseItem> onMore;
@@ -94,11 +97,12 @@ public class MedicationCardAdapter extends RecyclerView.Adapter<MedicationCardAd
             more.setContentDescription(context.getString(R.string.schedule_card_more_desc, group.drugName));
             more.setOnClickListener(v -> onMore.accept(group.doses.get(0)));
 
+            int columns = LargeText.isLarge(context) ? COLUMNS_LARGE_TEXT : COLUMNS;
             times.removeAllViews();
             LayoutInflater inflater = LayoutInflater.from(context);
             LinearLayout row = null;
             for (int i = 0; i < group.doses.size(); i++) {
-                if (i % COLUMNS == 0) {
+                if (i % columns == 0) {
                     row = new LinearLayout(context);
                     row.setOrientation(LinearLayout.HORIZONTAL);
                     times.addView(row, new LinearLayout.LayoutParams(
@@ -110,9 +114,9 @@ public class MedicationCardAdapter extends RecyclerView.Adapter<MedicationCardAd
                 button.setOnClickListener(v -> onDose.accept(dose));
                 row.addView(button);
             }
-            // 마지막 줄이 3개가 안 되면 빈 칸으로 채워 버튼 너비를 맞춘다
-            int rest = group.doses.size() % COLUMNS;
-            for (int i = rest; row != null && rest != 0 && i < COLUMNS; i++) {
+            // 마지막 줄이 다 차지 않으면 빈 칸으로 채워 버튼 너비를 맞춘다
+            int rest = group.doses.size() % columns;
+            for (int i = rest; row != null && rest != 0 && i < columns; i++) {
                 View spacer = new View(context);
                 LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(0, 0, 1f);
                 params.setMarginEnd(Math.round(6 * context.getResources().getDisplayMetrics().density));

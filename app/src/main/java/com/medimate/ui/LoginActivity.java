@@ -36,10 +36,7 @@ public class LoginActivity extends AppCompatActivity {
         root = findViewById(R.id.login_root);
         EdgeToEdgeHelper.padForSystemBars(root);
 
-        // JE 화면의 뒤로가기·회원가입 글자 (원래 JE의 com.medimate.LoginActivity에 있던 것)
         findViewById(R.id.btn_back).setOnClickListener(v -> finish());
-        findViewById(R.id.tv_signup).setOnClickListener(v ->
-                startActivity(new Intent(this, com.medimate.SignupActivity.class)));
 
         tts = new TtsManager(this);
         // 탈퇴·재로그인 요청처럼 이전 화면이 남긴 안내를 보여 주고 읽어 준다

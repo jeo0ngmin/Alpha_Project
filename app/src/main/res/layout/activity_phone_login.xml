@@ -47,12 +47,14 @@
                 app:tint="@color/medimate_icon_green" />
 
 
-            <!-- 화면 제목 -->
+            <!-- 화면 제목: 로그인·회원가입처럼 가운데 (뒤로가기 너비만큼 오른쪽을 비워 화면 가운데에 맞춘다) -->
             <TextView
-                android:layout_width="wrap_content"
+                android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="4dp"
+                android:layout_weight="1"
                 android:fontFamily="sans-serif-medium"
+                android:gravity="center"
+                android:paddingEnd="31dp"
                 android:text="@string/login_phone"
                 android:textColor="@color/medimate_text_main"
                 android:textSize="22sp"

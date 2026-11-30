@@ -16,6 +16,7 @@ import com.medimate.data.medication.MedicationRepository;
 import com.medimate.model.Drug;
 import com.medimate.tts.TtsManager;
 import com.medimate.ui.EdgeToEdgeHelper;
+import com.medimate.ui.Notice;
 
 /**
  * [JE 화면] 약 상세 정보. 카드(약 설명·복용방법·보관방법·주의사항)를 누르면 내용을 보여 주고 읽어 준다.
@@ -32,7 +33,7 @@ public class MedicineDetailActivity extends AppCompatActivity {
     private static final String MSG_SAVED = "%s, 내 약에 저장했어요.";
     private static final int SPEAK_MAX_CHARS = 300;
     private static final String MSG_LONG = "내용이 길어서 앞부분만 읽었어요. 나머지는 화면에서 보거나 약사에게 물어봐 주세요.";
-    private static final String MSG_LOGIN_REQUIRED = "내 약과 복용 알림은 구글, 전화번호, 이메일로 로그인하면 쓸 수 있어요.";
+    private static final String MSG_LOGIN_REQUIRED = "내 약과 복용 알림은 구글이나 전화번호로 로그인하면 쓸 수 있어요.";
 
     private TtsManager tts;
 
@@ -82,7 +83,7 @@ public class MedicineDetailActivity extends AppCompatActivity {
         addMyMedicine.setOnClickListener(v -> saveToMyMedicine(drug, addMyMedicine));
         findViewById(R.id.btn_add_reminder).setOnClickListener(v -> {
             if (MedicationRepository.get(this).currentOwner() == null) {
-                tts.speak(MSG_LOGIN_REQUIRED);
+                say(MSG_LOGIN_REQUIRED);
                 return;
             }
             startActivity(AddMedicationReminderActivity.fromDrug(this, drug));
@@ -95,7 +96,7 @@ public class MedicineDetailActivity extends AppCompatActivity {
     private void saveToMyMedicine(Drug drug, View button) {
         MyDrugRepository repository = new FirestoreMyDrugRepository();
         if (!repository.isAvailable()) {
-            tts.speak(MSG_LOGIN_REQUIRED);
+            say(MSG_LOGIN_REQUIRED);
             return;
         }
         button.setEnabled(false);
@@ -103,16 +104,21 @@ public class MedicineDetailActivity extends AppCompatActivity {
                 MyDrugRepository.SOURCE_OCR, new MyDrugRepository.Callback<Void>() {
                     @Override
                     public void onSuccess(Void value) {
-                        tts.speak(String.format(MSG_SAVED, drug.getName()));
+                        say(String.format(MSG_SAVED, drug.getName()));
                         button.setVisibility(View.GONE);
                     }
 
                     @Override
                     public void onError(String message) {
                         button.setEnabled(true);
-                        tts.speak(message);
+                        say(message);
                     }
                 });
+    }
+
+    /** 결과·오류 안내: 음성만 내면 눌러도 아무 일이 없는 것처럼 보여서 화면 아래 안내 띠로도 보여 준다 */
+    private void say(String message) {
+        Notice.say(findViewById(R.id.medicine_detail_root), tts, message);
     }
 
     /** 허가정보처럼 원문이 긴 약은 중요한 항목(경고·금기·고령자)을 먼저 보여 주고, "전체 보기"로 원문을 연다 */

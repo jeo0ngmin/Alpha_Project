@@ -102,22 +102,21 @@ public final class DoseActions {
     }
 
     private void confirmEarly(DoseItem dose) {
-        String message = activity.getString(R.string.schedule_early_message, DoseText.time(dose.time), dose.drugName);
-        tts.speak(message);
+        // 화면에는 "오전 08:00", 읽어 줄 때는 "오전 8:00"
+        tts.speak(activity.getString(R.string.schedule_early_message, DoseText.time(dose.time), dose.drugName));
         new MaterialAlertDialogBuilder(activity)
                 .setTitle(R.string.schedule_early_title)
-                .setMessage(message)
+                .setMessage(activity.getString(R.string.schedule_early_message, DoseText.clock(dose.time), dose.drugName))
                 .setPositiveButton(R.string.schedule_early_confirm, (d, w) -> mark(dose, true))
                 .setNegativeButton(R.string.schedule_dialog_keep, null)
                 .show();
     }
 
     private void confirmCancel(DoseItem dose) {
-        String message = activity.getString(R.string.schedule_cancel_message, dose.drugName, DoseText.time(dose.time));
-        tts.speak(message);
+        tts.speak(activity.getString(R.string.schedule_cancel_message, dose.drugName, DoseText.time(dose.time)));
         new MaterialAlertDialogBuilder(activity)
                 .setTitle(R.string.schedule_cancel_title)
-                .setMessage(message)
+                .setMessage(activity.getString(R.string.schedule_cancel_message, dose.drugName, DoseText.clock(dose.time)))
                 .setPositiveButton(R.string.schedule_cancel_confirm, (d, w) ->
                         repository.cancelTaken(dose, cancelled -> say.accept(MSG_CANCELLED)))
                 .setNegativeButton(R.string.schedule_dialog_keep, null)

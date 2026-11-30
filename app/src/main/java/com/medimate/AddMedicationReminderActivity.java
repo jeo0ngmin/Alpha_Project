@@ -761,9 +761,8 @@ public class AddMedicationReminderActivity extends AppCompatActivity {
                     new Chip(this);
 
 
-            chip.setText(
-                    label
-            );
+            // 화면에는 다른 화면과 같은 표기("오전 08:00"), 설명(낭독)에는 label을 쓴다
+            chip.setText(DoseText.clock(slot.localTime()));
 
             chip.setTextSize(
                     16

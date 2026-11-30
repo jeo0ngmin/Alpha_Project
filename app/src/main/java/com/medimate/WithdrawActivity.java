@@ -14,6 +14,7 @@ import com.medimate.data.firestore.FirestoreUserRepository;
 import com.medimate.data.medication.MedicationRepository;
 import com.medimate.tts.TtsManager;
 import com.medimate.ui.LoginActivity;
+import com.medimate.ui.Notice;
 
 /**
  * 회원 탈퇴 (JE 화면, README 7-6, 9-5). 이 화면 자체가 "정말 탈퇴할까요?" 확인이다.
@@ -61,10 +62,15 @@ public class WithdrawActivity extends AppCompatActivity {
         }
     }
 
+    /** 오류 안내는 음성과 함께 화면 아래 안내 띠로도 보여 준다 */
+    private void say(String message) {
+        Notice.say(findViewById(R.id.withdraw_root), tts, message);
+    }
+
     private void deleteAccount() {
         FirebaseUser user = auth.currentUser();
         if (user == null) {
-            tts.speak(MSG_KAKAO);
+            say(MSG_KAKAO);
             return;
         }
         // 데이터를 지운 뒤 계정 삭제가 막히지 않도록, 로그인한 지 오래됐으면 먼저 다시 로그인하게 한다
@@ -92,7 +98,7 @@ public class WithdrawActivity extends AppCompatActivity {
                             goToLogin(message);
                         } else {
                             setButtonsEnabled(true);
-                            tts.speak(message);
+                            say(message);
                         }
                     }
                 });
@@ -102,7 +108,7 @@ public class WithdrawActivity extends AppCompatActivity {
             public void onError(String message) {
                 medication.requestSync();
                 setButtonsEnabled(true);
-                tts.speak(message);
+                say(message);
             }
         });
     }

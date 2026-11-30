@@ -19,6 +19,7 @@ import com.medimate.net.ApiException;
 import com.medimate.pill.PillRepository;
 import com.medimate.tts.TtsManager;
 import com.medimate.ui.EdgeToEdgeHelper;
+import com.medimate.ui.Notice;
 import com.medimate.ui.drug.MedicationDrugMapper;
 
 import java.util.ArrayList;
@@ -163,13 +164,13 @@ public class MyMedicineActivity extends AppCompatActivity {
         repository.remove(drug.id, new MyDrugRepository.Callback<Void>() {
             @Override
             public void onSuccess(Void value) {
-                tts.speak(String.format(MSG_REMOVED, drug.name));
+                Notice.say(findViewById(R.id.my_medicine_root), tts, String.format(MSG_REMOVED, drug.name));
                 load(false);
             }
 
             @Override
             public void onError(String message) {
-                tts.speak(message);
+                Notice.say(findViewById(R.id.my_medicine_root), tts, message);
             }
         });
     }

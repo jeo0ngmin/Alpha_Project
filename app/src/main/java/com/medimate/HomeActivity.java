@@ -32,7 +32,7 @@ import java.util.List;
 public class HomeActivity extends AppCompatActivity {
 
     private static final String MSG_LOGIN_REQUIRED =
-            "복약 일정은 구글, 전화번호, 이메일로 로그인하면 쓸 수 있어요.";
+            "복약 일정은 구글이나 전화번호로 로그인하면 쓸 수 있어요.";
     private static final String MSG_NO_DOSE = "오늘은 복용할 약이 없어요.";
 
     private TtsManager tts;

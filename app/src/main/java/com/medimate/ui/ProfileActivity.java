@@ -8,7 +8,6 @@ import android.widget.TextView;
 import androidx.appcompat.app.AppCompatActivity;
 
 import com.google.firebase.auth.FirebaseUser;
-import com.medimate.ChangePasswordActivity;
 import com.medimate.R;
 import com.medimate.auth.AuthRepository;
 import com.medimate.auth.KakaoSignInHelper;
@@ -16,10 +15,10 @@ import com.medimate.auth.PhoneAuthHelper;
 import com.medimate.data.UserRepository;
 import com.medimate.tts.TtsManager;
 
-/** 내 정보 (JE 화면, README 10-2 B5): 로그인 방식·이메일·전화번호 표시, 비밀번호 변경, 로그아웃, 탈퇴. */
+/** 내 정보 (JE 화면, README 10-2 B5): 로그인 방식·이메일(구글 계정)·전화번호 표시, 로그아웃, 탈퇴. */
 public class ProfileActivity extends AppCompatActivity {
 
-    private static final String MSG_NO_PASSWORD = "구글, 전화번호, 카카오로 로그인하면 비밀번호가 없어서 바꿀 비밀번호가 없어요.";
+    private static final String MSG_NO_PASSWORD = "구글, 카카오, 전화번호로 로그인해서 바꿀 비밀번호가 없어요.";
 
     private TtsManager tts;
     private View root;
@@ -46,8 +45,8 @@ public class ProfileActivity extends AppCompatActivity {
         bindInfo(R.id.btn_email, getString(R.string.profile_email, orNone(email)));
         bindInfo(R.id.btn_phone, getString(R.string.profile_phone, orNone(phone)));
 
-        // 비밀번호 변경: 이메일로 가입한 사용자만 비밀번호가 있다
-        findViewById(R.id.btn_password).setOnClickListener(v -> changePassword(user));
+        // 비밀번호 변경 줄은 JE 디자인대로 두되, 로그인 방식이 모두 비밀번호가 없어서 안내만 한다
+        findViewById(R.id.btn_password).setOnClickListener(v -> Notice.say(root, tts, MSG_NO_PASSWORD));
 
         findViewById(R.id.btn_logout).setOnClickListener(v -> signOut(auth));
 
@@ -63,16 +62,6 @@ public class ProfileActivity extends AppCompatActivity {
 
     private String orNone(String value) {
         return value == null || value.isEmpty() ? getString(R.string.profile_none) : value;
-    }
-
-    private void changePassword(FirebaseUser user) {
-        if (user == null || !UserRepository.PROVIDER_EMAIL.equals(AuthRepository.providerOf(user))
-                || user.getEmail() == null) {
-            // 음성만 내면 눌러도 아무 일이 없는 것처럼 보여서 화면에도 띄운다
-            Notice.say(root, tts, MSG_NO_PASSWORD);
-            return;
-        }
-        startActivity(new Intent(this, ChangePasswordActivity.class));
     }
 
     private void signOut(AuthRepository auth) {
@@ -95,8 +84,6 @@ public class ProfileActivity extends AppCompatActivity {
                 return getString(R.string.profile_method_google);
             case UserRepository.PROVIDER_PHONE:
                 return getString(R.string.profile_method_phone);
-            case UserRepository.PROVIDER_EMAIL:
-                return getString(R.string.profile_method_email);
             default:
                 return getString(R.string.profile_method_unknown);
         }

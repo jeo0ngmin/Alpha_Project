@@ -48,7 +48,7 @@ public final class ReminderNotifier {
             return;
         }
         String key = Occurrences.key(schedule.seriesId, slot.slotId, date);
-        String text = schedule.drugName + " · " + DoseText.time(slot.localTime())
+        String text = schedule.drugName + " · " + DoseText.clock(slot.localTime())
                 + " · 1회 " + schedule.dosage;
 
         // 누르면 그 날짜의 복약 화면만 연다. 복용 완료로 기록하지 않는다

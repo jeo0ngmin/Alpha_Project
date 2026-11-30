@@ -44,12 +44,12 @@ function at(dateText, time) {
   return new Date(y, m - 1, d, hh, mm);
 }
 
-/** "오전 8:00" (앱의 DoseText.time과 같은 모양) */
+/** "오전 08:00" (앱 화면의 DoseText.clock과 같은 모양) */
 export function timeText(time) {
   const [hh, mm] = String(time).split(":").map(Number);
   const half = hh < 12 ? "오전" : "오후";
   const h12 = hh % 12 === 0 ? 12 : hh % 12;
-  return `${half} ${h12}:${pad(mm)}`;
+  return `${half} ${pad(h12)}:${pad(mm)}`;
 }
 
 /** "아침", "점심", "저녁", "자기 전" — 시각으로만 나눈다 (앱 홈과 같다) */

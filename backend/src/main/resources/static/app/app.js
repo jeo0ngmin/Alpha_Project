@@ -3,7 +3,7 @@
 // 약 설명·주의사항은 서버가 준 공공데이터(e약은요·허가정보)만 쓰고, 이 웹앱이 만들어 내지 않는다.
 import * as api from "./api.js";
 import {
-  confirmPhoneCode, currentUser, initAuth, loginErrorMessage, sendPhoneCode, signInWithEmail, signInWithGoogle, signOut,
+  confirmPhoneCode, currentUser, initAuth, loginErrorMessage, sendPhoneCode, signInWithGoogle, signOut,
 } from "./auth.js";
 import {
   addSchedule, cancelTaken, EVERY_DAY, intakeDecision, isoDate, loadToday, markTaken, newSlot, periodOf, timeText,
@@ -97,8 +97,6 @@ function go(path) {
 
 function loginScreen() {
   const error = h("p", { class: "error", role: "alert" });
-  const email = h("input", { type: "email", id: "email", autocomplete: "username", required: true });
-  const password = h("input", { type: "password", id: "password", autocomplete: "current-password", required: true });
   const fail = (e) => {
     const message = loginErrorMessage(e);
     error.textContent = message;
@@ -157,21 +155,6 @@ function loginScreen() {
     codeStep,
     error,
     h("p", { class: "divider" }, h("span", {}, "또는")),
-    h("form", {
-      onsubmit: async (event) => {
-        event.preventDefault();
-        error.textContent = "";
-        try {
-          await signInWithEmail(email.value.trim(), password.value);
-          loggedIn();
-        } catch (e) {
-          fail(e);
-        }
-      },
-    },
-    h("label", { for: "email" }, "이메일"), email,
-    h("label", { for: "password" }, "비밀번호"), password,
-    h("button", { class: "btn", type: "submit" }, "이메일로 로그인하기"),
     h("button", {
       class: "btn", type: "button",
       onclick: async () => {
@@ -183,8 +166,8 @@ function loginScreen() {
           fail(e);
         }
       },
-    }, "Google로 로그인하기")),
-    h("p", { class: "foot" }, "시연용 웹 버전입니다. 전화번호로 처음 로그인하면 계정이 새로 만들어져요.")));
+    }, "Google로 로그인하기"),
+    h("p", { class: "foot" }, "시연용 웹 버전입니다. 처음 로그인하면 계정이 새로 만들어져요.")));
   speak("메디메이트입니다. 로그인해 주세요.");
 }
 
@@ -414,7 +397,7 @@ function onDoseTap(dose, refresh) {
     confirmDialog("복용 완료 취소", `${dose.drugName} ${time} 복용 완료 기록을 취소할까요?`, "기록 취소",
       () => save(cancelTaken, "복용 완료를 취소했어요."));
   } else if (intakeDecision(dose) === "early") {
-    confirmDialog("예정 시각 전이에요", `${time} 예정인 ${dose.drugName}을 지금 복용 완료로 기록할까요?`,
+    confirmDialog("예정 시각 전이에요", `${dose.drugName}, ${time} 예정이에요. 지금 복용 완료로 기록할까요?`,
       "복용 완료로 기록", () => save(markTaken, `${dose.drugName} 복용 완료로 기록했어요.`));
   } else {
     save(markTaken, `${dose.drugName} 복용 완료로 기록했어요.`);
@@ -567,7 +550,7 @@ async function analyzePill(file) {
     state.notes = picked.map((c) => c.entpName || "");
     state.candidates = drugs.length > 1;
     if (drugs.length === 1) {
-      state.summary = job.ttsScript || `${drugs[0].name}로 보여요. 약 설명과 주의사항을 확인해 보세요.`;
+      state.summary = job.ttsScript || `${drugs[0].name} 같아요. 약 설명과 주의사항을 확인해 보세요.`;
       location.replace("#/detail/0");
     } else {
       state.summary = `비슷한 약이 ${drugs.length}개 있어요. 하나씩 눌러 모양과 정보를 비교해 보세요. 확실하지 않으면 약사에게 확인해 주세요.`;

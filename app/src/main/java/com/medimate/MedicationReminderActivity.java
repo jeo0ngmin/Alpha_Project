@@ -43,7 +43,7 @@ public class MedicationReminderActivity extends AppCompatActivity {
     private static final long REFRESH_INTERVAL_MS = 30_000;
 
     private static final String MSG_LOGIN_REQUIRED =
-            "복약 일정은 구글, 전화번호, 이메일로 로그인하면 쓸 수 있어요. 카카오 로그인은 아직 지원하지 않아요.";
+            "복약 일정은 구글이나 전화번호로 로그인하면 쓸 수 있어요. 카카오 로그인은 아직 지원하지 않아요.";
     private static final String MSG_SYNC_RETRY = "다시 저장하고 있어요.";
 
     private final Handler handler = new Handler(Looper.getMainLooper());

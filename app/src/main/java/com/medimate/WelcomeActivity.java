@@ -28,23 +28,6 @@ public class WelcomeActivity extends AppCompatActivity {
 
 
         // =========================
-        // 회원가입 화면 이동
-        // =========================
-
-        findViewById(R.id.btn_signup)
-                .setOnClickListener(v -> {
-
-                    Intent intent =
-                            new Intent(
-                                    WelcomeActivity.this,
-                                    SignupActivity.class
-                            );
-
-                    startActivity(intent);
-                });
-
-
-        // =========================
         // 로그인 화면 이동
         // =========================
 

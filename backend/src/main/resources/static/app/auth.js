@@ -59,10 +59,6 @@ export async function idToken(forceRefresh = false) {
   }
 }
 
-export async function signInWithEmail(email, password) {
-  await sdk.signInWithEmailAndPassword(auth, email, password);
-}
-
 export async function signInWithGoogle() {
   await sdk.signInWithPopup(auth, new sdk.GoogleAuthProvider());
 }
@@ -133,9 +129,6 @@ export async function signOut() {
 /** Firebase 오류를 읽어 줄 문장으로 바꾼다 */
 export function loginErrorMessage(error) {
   const code = error && error.code ? error.code : "";
-  if (code.includes("invalid-credential") || code.includes("wrong-password") || code.includes("user-not-found")) {
-    return "이메일 또는 비밀번호가 맞지 않아요.";
-  }
   if (code.includes("invalid-phone-number")) {
     return "휴대폰 번호를 확인해 주세요. 예: 010-1234-5678";
   }
@@ -146,7 +139,7 @@ export function loginErrorMessage(error) {
     return "인증번호 시간이 지났어요. 인증번호를 다시 받아 주세요.";
   }
   if (code.includes("quota-exceeded")) {
-    return "오늘 보낼 수 있는 인증 문자를 다 썼어요. 이메일이나 구글로 로그인해 주세요.";
+    return "오늘 보낼 수 있는 인증 문자를 다 썼어요. 구글로 로그인해 주세요.";
   }
   if (code.includes("captcha")) {
     return "자동 입력 방지 확인을 통과하지 못했어요. 다시 시도해 주세요.";
