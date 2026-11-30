@@ -31,7 +31,7 @@ class FakeSdk:
 
 def complete(sdk, fallback=None):
     return ClaudeJson(sdk, "claude-opus-5-5", fallback).complete(
-        "pill-observe-v1", "system", [{"type": "text", "text": "x"}], {"type": "object"}, "low", 8000)
+        "pill-observe-v2", "system", [{"type": "text", "text": "x"}], {"type": "object"}, "low", 8000)
 
 
 def test_request_follows_model_rules():

@@ -348,9 +348,25 @@ _PAREN = re.compile(r"\([^)]*\)|\[[^\]]*\]")
 _STRENGTH = re.compile(r"(\d+(?:\.\d+)?)(mg|mcg|g|ml|iu)")
 
 
+# 칸이 좁아 이름이 잘려 인쇄된 표시: "슈다펜정(수도에페드린염···", "록솔정 (암브록솔염산염)_(…"
+_ELLIPSIS = re.compile(r"(?:[·ㆍ・.‥]{2,}|[…⋯])\s*$")
+_UNCLOSED = re.compile(r"[(\[][^)\]]*$")
+
+
+def is_truncated(name: str | None) -> bool:
+    """약봉투에 이름이 말줄임표로 잘려 인쇄됐는지."""
+    return bool(_ELLIPSIS.search(name or ""))
+
+
 def normalize_name(name: str | None) -> str:
-    s = _PAREN.sub("", name or "")
-    s = re.sub(r"\s+", "", s).lower()
+    """비교용 이름: 괄호 안(성분·규격), 빈칸, 끝의 말줄임표와 이음 기호를 뺀다.
+
+    닫히지 않은 괄호는 끝까지 괄호 안으로 본다. 잘려 인쇄된 "슈다펜정(수도에페드린염···"이 "슈다펜정"이 되어
+    식약처 품목명과 맞는다 (2026-11 실제 약봉투: 잘린 이름 4개가 모두 품목과 이어지지 않았다).
+    """
+    s = _ELLIPSIS.sub("", (name or "").strip())
+    s = _UNCLOSED.sub("", _PAREN.sub("", s))
+    s = re.sub(r"\s+", "", s).lower().rstrip("_-")
     for a, b in (("밀리그람", "mg"), ("밀리그램", "mg"), ("㎎", "mg"), ("마이크로그램", "mcg"), ("㎍", "mcg"),
                  ("µg", "mcg"), ("μg", "mcg"), ("밀리리터", "ml"), ("㎖", "ml"), ("그램", "g"), ("그람", "g")):
         s = s.replace(a, b)
@@ -642,6 +658,9 @@ class BagReader:
             reasons.append("비슷한 약이 여러 개라 골라야 합니다")
         elif grade == "UNMATCHED":
             reasons.append("식약처 자료에서 약을 찾지 못했습니다")
+        if is_truncated(m.get("nameAsPrinted")):
+            # 잘린 이름은 앞부분만으로 품목을 정한 것이라 사람이 한 번 확인하게 한다
+            reasons.append("약 이름이 잘려 인쇄되어 있어 확인이 필요합니다")
         if m.get("confidence") == "LOW":
             reasons.append(m.get("uncertainReason") or "글자가 흐립니다")
         if c.slots_inferred:

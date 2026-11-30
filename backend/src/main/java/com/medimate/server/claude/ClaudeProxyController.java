@@ -3,6 +3,7 @@ package com.medimate.server.claude;
 import java.io.IOException;
 import java.net.InetAddress;
 import java.net.URI;
+import java.net.URLEncoder;
 import java.net.UnknownHostException;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
@@ -45,6 +46,9 @@ import jakarta.servlet.http.HttpServletRequest;
  * 로그인 확인(FIREBASE_PROJECT_ID)이 꺼져 있으면 이 PC(에뮬레이터 포함)에서 온 요청만 받는다.
  * Bedrock API 키(AWS_BEARER_TOKEN_BEDROCK)가 있으면 Anthropic 대신 Claude in Amazon Bedrock(bedrock-mantle)으로 보낸다.
  * Bedrock은 요청 형식이 같고, 모델 이름에 "anthropic."이 붙으며, 서버 쪽 fallbacks를 지원하지 않아 빼고 보낸다.
+ * BEDROCK_API=runtime이면 예전 방식(bedrock-runtime InvokeModel)으로 보낸다: 모델은 주소에 넣고,
+ * 본문에는 model 대신 anthropic_version을 넣으며, 베타는 본문의 anthropic_beta로 옮긴다.
+ * 응답은 같은 Messages 형식이라 그대로 돌려준다.
  */
 @RestController
 public class ClaudeProxyController {
@@ -52,6 +56,7 @@ public class ClaudeProxyController {
     private static final Logger log = LoggerFactory.getLogger(ClaudeProxyController.class);
     private static final URI DEFAULT_ENDPOINT = URI.create("https://api.anthropic.com/v1/messages");
     private static final String DEFAULT_VERSION = "2023-06-01";
+    private static final String BEDROCK_RUNTIME_VERSION = "bedrock-2023-05-31";
     private static final String TTS_UNAVAILABLE = "상담 기능을 지금 쓸 수 없어요. 잠시 후 다시 시도해 주세요.";
 
     private final ObjectMapper mapper;
@@ -60,6 +65,8 @@ public class ClaudeProxyController {
     private final String apiKey;
     /** Bedrock을 쓰면 값이 있다. 없으면 Anthropic */
     private final MedimateProperties.Bedrock bedrock;
+    /** Bedrock의 예전 방식(bedrock-runtime InvokeModel)으로 보내는지 */
+    private final boolean runtime;
     private final Set<String> allowedModels;
     private final int maxTokens;
     private final int hourly;
@@ -85,12 +92,17 @@ public class ClaudeProxyController {
                         .filter(s -> !s.isEmpty()).collect(Collectors.toSet());
         this.maxTokens = cfg == null ? 0 : cfg.maxTokens();
         this.hourly = cfg == null ? 0 : cfg.hourly();
+        this.runtime = bedrock != null && bedrock.runtime();
         this.endpoint = endpoint != null ? endpoint
+                : runtime ? URI.create("https://bedrock-runtime." + bedrock.region().trim() + ".amazonaws.com/model/"
+                        + URLEncoder.encode(bedrock.runtimeModelId(), StandardCharsets.UTF_8) + "/invoke")
                 : bedrock != null ? URI.create("https://bedrock-mantle." + bedrock.region().trim()
                         + ".api.aws/anthropic/v1/messages")
                 : DEFAULT_ENDPOINT;
         if (apiKey == null) {
             log.info("Claude 키 없음: 챗봇 중계(/claude/v1/messages)는 503을 돌려줍니다.");
+        } else if (runtime) {
+            log.info("챗봇 중계: Amazon Bedrock runtime ({}, {})", bedrock.region(), bedrock.runtimeModelId());
         } else {
             log.info("챗봇 중계: {}", bedrock != null ? "Amazon Bedrock (" + bedrock.region() + ")" : "Anthropic");
         }
@@ -109,18 +121,23 @@ public class ClaudeProxyController {
                     "Claude 키가 설정되지 않았습니다.", TTS_UNAVAILABLE);
         }
         JsonNode root = validate(body);
-        String outBody = bedrock != null ? toBedrock(root) : body;
         String outBeta = bedrock != null ? withoutFallbackBeta(beta) : beta;
+        String outBody = runtime ? toBedrockRuntime(root, outBeta) : bedrock != null ? toBedrock(root) : body;
         limits.rate("claude:" + FirebaseAuthFilter.clientKey(request), hourly, Duration.ofHours(1));
 
         HttpRequest.Builder req = HttpRequest.newBuilder(endpoint)
                 .timeout(Duration.ofSeconds(120))
                 .header("content-type", "application/json")
-                .header("x-api-key", apiKey)
-                .header("anthropic-version", version == null || version.isBlank() ? DEFAULT_VERSION : version)
                 .POST(HttpRequest.BodyPublishers.ofString(outBody, StandardCharsets.UTF_8));
-        if (outBeta != null && !outBeta.isBlank()) {
-            req.header("anthropic-beta", outBeta);
+        if (runtime) {
+            // InvokeModel은 API 키를 Authorization으로 받고, 버전·베타는 본문에 넣는다
+            req.header("Authorization", "Bearer " + apiKey);
+        } else {
+            req.header("x-api-key", apiKey)
+                    .header("anthropic-version", version == null || version.isBlank() ? DEFAULT_VERSION : version);
+            if (outBeta != null && !outBeta.isBlank()) {
+                req.header("anthropic-beta", outBeta);
+            }
         }
         try {
             HttpResponse<String> res = http.send(req.build(), HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8));
@@ -148,6 +165,27 @@ public class ClaudeProxyController {
                 : model.startsWith("anthropic.") ? model : "anthropic." + model;
         copy.put("model", id);
         copy.remove("fallbacks");
+        try {
+            return mapper.writeValueAsString(copy);
+        } catch (JsonProcessingException e) {
+            throw ApiException.badRequest("body", "JSON으로 바꾸지 못했습니다.");
+        }
+    }
+
+    /**
+     * 예전 방식(InvokeModel) 본문: 모델은 주소에 있으므로 model을 빼고 anthropic_version을 넣는다.
+     * fallbacks는 지원하지 않아 빼고, 남은 베타는 본문의 anthropic_beta 배열로 옮긴다.
+     */
+    String toBedrockRuntime(JsonNode root, String beta) {
+        ObjectNode copy = root.deepCopy();
+        copy.remove("model");
+        copy.remove("fallbacks");
+        copy.remove("stream");
+        copy.put("anthropic_version", BEDROCK_RUNTIME_VERSION);
+        if (beta != null && !beta.isBlank()) {
+            var betas = copy.putArray("anthropic_beta");
+            Arrays.stream(beta.split(",")).map(String::trim).filter(b -> !b.isEmpty()).forEach(betas::add);
+        }
         try {
             return mapper.writeValueAsString(copy);
         } catch (JsonProcessingException e) {

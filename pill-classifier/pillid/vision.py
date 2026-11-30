@@ -4,11 +4,15 @@ Claude 호출이 꺼져 있거나 실패해도 식별은 CV만으로 계속되�
 예외를 던지지 않고 None을 돌려준다.
 
 환경변수
-    PILL_AI_PROVIDER        none(기본) | bedrock | anthropic
-    PILL_AI_MODEL           비우면 anthropic.claude-opus-5-5(Bedrock) 또는 claude-opus-5-5
+    PILL_AI_PROVIDER        none(기본) | bedrock | bedrock-runtime | anthropic
+                            bedrock = 새 방식(bedrock-mantle), bedrock-runtime = 예전 방식(InvokeModel).
+                            Opus 4.6·Sonnet 4.6은 예전 방식으로만 부를 수 있다 (pillid/bedrock_runtime.py)
+    PILL_AI_MODEL           비우면 anthropic.claude-opus-5-5(bedrock), global.anthropic.claude-opus-4-6-v1
+                            (bedrock-runtime) 또는 claude-opus-5-5(anthropic)
     PILL_AI_FALLBACK_MODEL  안전 분류기 거절 시 1회 재시도할 모델 (비우면 재시도 없음)
     PILL_AI_TIMEOUT         요청 제한 시간(초), 기본 40
-    AWS_REGION              bedrock일 때 필수. 자격 증명은 AWS 기본 체인(IAM Role, AWS_PROFILE 등)
+    AWS_REGION              bedrock·bedrock-runtime일 때 필수. bedrock의 자격 증명은 AWS 기본 체인
+    AWS_BEARER_TOKEN_BEDROCK  bedrock-runtime일 때 필수 (Bedrock API 키). bedrock에서도 있으면 이 키를 쓴다
     ANTHROPIC_API_KEY       anthropic일 때
 """
 from __future__ import annotations
@@ -28,8 +32,8 @@ from .attributes import COLORS, SHAPES
 log = logging.getLogger("pillid.vision")
 
 PROMPTS_DIR = Path(__file__).parent / "prompts"
-OBSERVE_PROMPT = "pill-observe-v1"
-RERANK_PROMPT = "pill-rerank-v1"
+OBSERVE_PROMPT = "pill-observe-v2"
+RERANK_PROMPT = "pill-rerank-v2"
 MAX_SIDE = 1024       # 설계서 기준 입력 크기. 이미지 토큰 ≈ 가로×세로÷750 이라 크기가 곧 비용이다
 RERANK_TOP_N = 5
 RERANK_MARGIN = 0.1   # 1·2위 점수 차가 이보다 작으면 재순위 대상이고, 재순위 뒤에도 작으면 저신뢰다
@@ -174,11 +178,19 @@ def claude_from_env() -> ClaudeJson | None:
     if provider == "bedrock":
         client = anthropic.AnthropicBedrockMantle(aws_region=os.environ.get("AWS_REGION"), timeout=timeout)
         default_model = "anthropic.claude-opus-5-5"  # Bedrock은 anthropic. 접두사가 붙는다
+    elif provider == "bedrock-runtime":
+        from .bedrock_runtime import BedrockRuntimeClient
+
+        client = BedrockRuntimeClient(os.environ.get("AWS_REGION", ""),
+                                      os.environ.get("AWS_BEARER_TOKEN_BEDROCK", ""), timeout=timeout)
+        # 예전 방식은 추론 프로필 ID를 쓴다 (서울은 global. 경로만 된다)
+        default_model = "global.anthropic.claude-opus-4-6-v1"
     elif provider == "anthropic":
         client = anthropic.Anthropic(timeout=timeout)
         default_model = "claude-opus-5-5"
     else:
-        raise ValueError(f"PILL_AI_PROVIDER는 none, bedrock, anthropic 중 하나여야 합니다: {provider}")
+        raise ValueError(
+            f"PILL_AI_PROVIDER는 none, bedrock, bedrock-runtime, anthropic 중 하나여야 합니다: {provider}")
     return ClaudeJson(client, os.environ.get("PILL_AI_MODEL") or default_model,
                       os.environ.get("PILL_AI_FALLBACK_MODEL"))
 

@@ -139,8 +139,28 @@ def _pill_like(contour) -> bool:
     return min(rw, rh) > 0 and max(rw, rh) / min(rw, rh) <= 5.0
 
 
+def _solid_cores(contour: np.ndarray, image_shape: tuple[int, int], min_area: float) -> list[np.ndarray]:
+    """알약답지 않다고 버려진 덩어리에서 속이 찬 몸통만 되찾는다.
+
+    나무 탁자처럼 무늬가 있는 배경에서는 알약에 밝은 나뭇결 줄이 붙어 한 덩어리가 되고, 볼록하지 않아서
+    알약까지 함께 버려졌다(2026-11, 주황색 약 + 나무 탁자 실제 사진 2장이 '알약 없음'). 가는 줄은 큰 열림
+    연산으로 떨어지고 알약 몸통은 남는다. 남은 조각이 알약다울 때만 돌려준다.
+    """
+    x, y, w, h = cv2.boundingRect(contour)
+    k = max(5, int(min(image_shape) * 0.025)) | 1
+    if min(w, h) <= k:
+        return []
+    offset = np.array([[[x - 1, y - 1]]], dtype=contour.dtype)
+    local = np.zeros((h + 2, w + 2), np.uint8)
+    cv2.drawContours(local, [contour - offset], -1, 255, thickness=cv2.FILLED)
+    opened = cv2.morphologyEx(local, cv2.MORPH_OPEN, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (k, k)))
+    pieces, _ = cv2.findContours(opened, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE)
+    return [c + offset for c in pieces if cv2.contourArea(c) >= min_area and _pill_like(c)]
+
+
 def segment_pills(img: np.ndarray, min_area_frac: float = 0.0005, max_pills: int = 20,
-                  min_dist: float = 15.0, threshold: float | None = None) -> list[PillRegion]:
+                  min_dist: float = 15.0, threshold: float | None = None,
+                  recover_cores: bool = True) -> list[PillRegion]:
     """단색 배경 위의 알약들을 분할한다. 면적이 큰 순서로 반환.
 
     배경색을 완만한 곡면으로 추정하고(background_model, 폰 사진), Lab 공간에서 배경과의 색차를 Otsu로 이진화한
@@ -185,7 +205,12 @@ def segment_pills(img: np.ndarray, min_area_frac: float = 0.0005, max_pills: int
     min_area, max_area = min_area_frac * h * w, 0.9 * h * w
     contours = [c for c in contours if min_area <= cv2.contourArea(c) <= max_area]
     if threshold is None:  # 고정 기준(참조 사진)에서는 일부만 잡힌 알약도 살려 두고 호출한 쪽이 볼록 껍질로 메운다
-        contours = [c for c in contours if _pill_like(c)]
+        pill_like = [c for c in contours if _pill_like(c)]
+        # 알약다운 덩어리가 하나도 없을 때만 버려진 덩어리에서 몸통을 되찾는다. 늘 되찾으면 나뭇결·손금 조각이
+        # 알약으로 잡혀 '여러 개'가 된다 (실제 폰 사진 10장: 여러 개 3 → 6장. 없을 때만 하면 변화 없음).
+        if not pill_like and recover_cores:
+            pill_like = [core for c in contours for core in _solid_cores(c, (h, w), min_area)]
+        contours = pill_like
     contours.sort(key=cv2.contourArea, reverse=True)
     return [_region_from_contour(c, (h, w)) for c in contours[:max_pills]]
 

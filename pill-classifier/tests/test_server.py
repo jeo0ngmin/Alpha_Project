@@ -91,7 +91,7 @@ class FakeClaude:
     """정해 둔 JSON을 돌려주는 Claude 대역. 받은 요청을 기록한다."""
 
     def __init__(self, observation=None, rerank=None, fail=False):
-        self.responses = {"pill-observe-v1": observation, "pill-rerank-v1": rerank}
+        self.responses = {"pill-observe-v2": observation, "pill-rerank-v2": rerank}
         self.fail = fail
         self.calls = []
 
@@ -122,7 +122,7 @@ def test_ai_imprint_is_scored_even_without_ocr(demo):
     top = body["candidates"][0]
     assert top["itemSeq"] == "DEMO0002" and top["scoreBreakdown"]["imprint"] == 1.0
     assert body["features"]["printFront"] == "YH" and body["observationUsed"] is True
-    assert [c["task"] for c in claude.calls] == ["pill-observe-v1"]  # 확신하므로 재순위는 부르지 않는다
+    assert [c["task"] for c in claude.calls] == ["pill-observe-v2"]  # 확신하므로 재순위는 부르지 않는다
 
 
 def test_ai_observation_is_blended_with_cv(demo):
@@ -177,7 +177,7 @@ def test_unsure_result_is_reranked(demo, tmp_path):
     assert body["candidates"][-1]["itemSeq"] == "DEMO0001"  # '다른 약' 판정은 맨 뒤로
     assert body["lowConfidence"] is False
     rerank_call = claude.calls[1]
-    assert rerank_call["task"] == "pill-rerank-v1" and rerank_call["effort"] == "medium"
+    assert rerank_call["task"] == "pill-rerank-v2" and rerank_call["effort"] == "medium"
     texts = [b["text"] for b in rerank_call["content"] if b["type"] == "text"]
     assert any("itemSeq=DEMO0001" in t and t.endswith("참조 사진:") for t in texts)
     assert any("itemSeq=DEMO0002" in t and t.endswith("참조 사진: 없음") for t in texts)

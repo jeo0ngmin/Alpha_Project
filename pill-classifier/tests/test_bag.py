@@ -187,6 +187,30 @@ def test_strength_decides_between_similar_items():
     assert matcher.match("전혀다른약") == []
 
 
+def test_names_cut_off_on_the_bag_still_match():
+    """칸이 좁아 "…"로 잘려 인쇄된 이름도 앞부분이 품목명과 같으면 그 품목으로 정하고, 확인 표시는 남긴다."""
+    from pillid.bag import Checked, is_truncated, normalize_name
+    assert normalize_name("뮤코스타정(레바미피···") == "뮤코스타정"
+    assert normalize_name("타이레놀정500밀리그람 (아세트아미노펜)_(···") == "타이레놀정500mg"
+    assert normalize_name("타이레놀정500밀리그람(아세트아미노펜)_(0.5g/1정)") == "타이레놀정500mg"
+    assert is_truncated("뮤코스타정(레바미피…") and not is_truncated("뮤코스타정(레바미피드)")
+
+    # Claude가 잘린 이름을 완전한 이름으로 고쳐도 '고친 폭이 크다'며 되돌리지 않는다
+    lines = LINES + [Line(7, 0.95, "뮤코스타정(레바미피··· | 1 | 3 | 5")]
+    checked = validate([med("뮤코스타정(레바미피···", corrected="뮤코스타정(레바미피드)", lines=(7,))], lines)
+    assert checked[0].med["nameCorrected"] == "뮤코스타정(레바미피드)" and not checked[0].reasons
+
+    item = BagReader(ITEMS, None, None)._item(1, checked[0], {l.no: l for l in lines})
+    assert item["matchGrade"] == "MATCHED" and item["itemSeq"] == "2001"
+    assert item["needsReview"] and "약 이름이 잘려 인쇄되어 있어 확인이 필요합니다" in item["reviewReasons"]
+
+    # 함량 앞에서 잘리면 함량이 다른 품목을 가릴 수 없으므로 정하지 않는다
+    cut = {"nameAsPrinted": "타이레놀정···", "nameCorrected": "타이레놀정···", "dosePerTake": 1, "timesPerDay": 3,
+           "durationDays": 5, "slots": [], "evidenceLines": []}
+    item = BagReader(ITEMS, None, None)._item(1, Checked(cut), {})
+    assert item["matchGrade"] != "MATCHED" and item["itemSeq"] is None
+
+
 # ── 전체 흐름 ──
 
 def test_bag_is_read_and_matched(tmp_path):

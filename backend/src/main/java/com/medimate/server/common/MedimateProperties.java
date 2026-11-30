@@ -30,13 +30,27 @@ public record MedimateProperties(Storage storage, Limits limits, Pill pill, Mfds
     }
 
     /**
-     * Claude in Amazon Bedrock (bedrock-mantle). bearerToken(Bedrock API 키)이 있으면 Bedrock을 쓴다.
-     * modelId를 비우면 앱이 보낸 모델 이름 앞에 "anthropic."을 붙인다 (claude-opus-5-5 → anthropic.claude-opus-5-5).
+     * Claude in Amazon Bedrock. bearerToken(Bedrock API 키)이 있으면 Bedrock을 쓴다.
+     * api: "mantle"(기본, 새 방식 bedrock-mantle) 또는 "runtime"(예전 방식 bedrock-runtime InvokeModel).
+     *   Claude Opus 4.6·Sonnet 4.6은 runtime으로만 부를 수 있다.
+     * modelId: mantle에서 비우면 앱이 보낸 모델 이름 앞에 "anthropic."을 붙인다 (anthropic.claude-opus-5-5).
+     *   runtime에서는 추론 프로필 ID를 넣는다 (예: global.anthropic.claude-sonnet-4-6). 비우면 그 값을 쓴다.
      */
-    public record Bedrock(String bearerToken, String region, String modelId) {
+    public record Bedrock(String bearerToken, String region, String modelId, String api) {
+
+        /** runtime에서 modelId를 비웠을 때 쓰는 모델 */
+        public static final String DEFAULT_RUNTIME_MODEL = "global.anthropic.claude-sonnet-4-6";
 
         public boolean enabled() {
             return bearerToken != null && !bearerToken.isBlank();
+        }
+
+        public boolean runtime() {
+            return api != null && "runtime".equalsIgnoreCase(api.trim());
+        }
+
+        public String runtimeModelId() {
+            return modelId == null || modelId.isBlank() ? DEFAULT_RUNTIME_MODEL : modelId.trim();
         }
     }
 

@@ -263,6 +263,19 @@ def test_phone_segmentation_ignores_lighting_gradient_and_shadow():
     assert estimate_colors(img, r.mask) == ["하양"]
 
 
+def test_segmentation_recovers_pill_joined_to_wood_grain():
+    """나무 탁자의 밝은 나뭇결이 알약에 붙어 한 덩어리가 돼도 알약 몸통을 찾는다 (전에는 '알약 없음')."""
+    img = np.full((900, 1200, 3), (45, 75, 115), np.uint8)  # 갈색 탁자 (BGR)
+    for y in (380, 450, 520):  # 알약을 지나가는 밝은 나뭇결 세 줄
+        cv2.line(img, (150, y + 30), (1050, y - 30), (170, 190, 215), 9)
+    cv2.ellipse(img, (600, 450), (95, 55), -10, 0, 360, (95, 150, 235), -1)  # 주황색 장방형 알약
+    assert segment_pills(img, recover_cores=False) == []
+    regions = segment_pills(img)
+    assert regions, "알약을 찾지 못함"
+    x, y, w, h = regions[0].bbox
+    assert 480 <= x <= 530 and 370 <= y <= 410 and 150 <= w <= 215 and 90 <= h <= 150
+
+
 def test_hybrid_reader_uses_korean_only_for_confident_hangul():
     """hybrid: 영문 모델 판독을 쓰되, 한국어 모델이 한글을 확실하게 읽었으면 그쪽을 쓴다."""
     class FakeOcr:
