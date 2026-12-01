@@ -162,7 +162,9 @@ public class OcrResultActivity extends AppCompatActivity {
             medicineList.add(
                     new Medicine(
                             drug.getName(),
-                            info
+                            info,
+                            // 식약처 약 사진 주소가 있으면 아이콘 자리에 사진을 보여 준다
+                            drug.getImageUrl()
                     )
             );
         }

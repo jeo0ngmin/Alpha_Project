@@ -174,9 +174,11 @@ public class PillViewModel extends ViewModel {
     private Drug loadDrug(PillCandidate c) {
         try {
             MedicationInfo info = repository.getMedication(c.itemSeq);
-            return MedicationDrugMapper.toDrug(info, null, null);
+            // 결과 화면에서 약 사진을 보여 주려고 식약처 낱알 사진 주소를 같이 넘긴다
+            String image = info.itemImageUrl != null ? info.itemImageUrl : c.itemImageUrl;
+            return MedicationDrugMapper.toDrug(info, null, null).withImageUrl(image);
         } catch (ApiException e) {
-            return MedicationDrugMapper.withoutInfo(c.itemName, c.itemSeq, "", "");
+            return MedicationDrugMapper.withoutInfo(c.itemName, c.itemSeq, "", "").withImageUrl(c.itemImageUrl);
         }
     }
 

@@ -7,13 +7,16 @@ import androidx.lifecycle.ViewModel;
 import com.medimate.bag.BagRepository;
 import com.medimate.bag.model.BagJob;
 import com.medimate.bag.model.BagJobStatus;
+import com.medimate.drug.model.MedicationInfo;
 import com.medimate.model.Drug;
 import com.medimate.net.ApiClient;
 import com.medimate.net.ApiException;
 import com.medimate.net.HandlerScheduler;
 import com.medimate.net.JobPoller;
+import com.medimate.pill.PillRepository;
 import com.medimate.pill.model.JobAccepted;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -36,9 +39,12 @@ public class ScanViewModel extends ViewModel {
     private static final long POLL_TIMEOUT_MS = 90_000;
 
     private final BagRepository repository = new BagRepository(ApiClient.get());
+    /** 약 사진 주소를 받을 때 쓰는 약 정보 조회 */
+    private final PillRepository medications = new PillRepository(ApiClient.get());
     private final ExecutorService io = Executors.newSingleThreadExecutor();
     private final HandlerScheduler scheduler = new HandlerScheduler();
     private JobPoller<BagJob> poller;
+    private boolean started;
 
     private final MutableLiveData<Boolean> isLoading = new MutableLiveData<>(false);
     private final MutableLiveData<String> status = new MutableLiveData<>();
@@ -64,8 +70,20 @@ public class ScanViewModel extends ViewModel {
         return error;
     }
 
+    /** 화면이 다시 만들어져도 한 번만 시작하게 한다 */
+    public boolean isStarted() {
+        return started;
+    }
+
+    /** 사진을 불러오지 못했을 때. 서버에 보내지 않고 실패 안내만 한다 */
+    public void failLoad(String message) {
+        started = true;
+        fail(message);
+    }
+
     /** jpeg: ImageCompressor로 줄인 사진 */
     public void start(byte[] jpeg) {
+        started = true;
         isLoading.setValue(true);
         status.setValue(MSG_READING);
         io.execute(() -> {
@@ -101,8 +119,7 @@ public class ScanViewModel extends ViewModel {
                     fail(MSG_NO_DRUG);
                     return;
                 }
-                isLoading.setValue(false);
-                drugs.setValue(result);
+                attachPhotos(result);
             }
 
             @Override
@@ -115,6 +132,35 @@ public class ScanViewModel extends ViewModel {
                 fail(MSG_TIMEOUT);
             }
         });
+    }
+
+    /**
+     * 식약처 품목이 정해진 약에 약 사진 주소를 붙인 뒤 결과를 낸다 (결과 화면이 약 사진을 보여 준다).
+     * 약봉투 인식 결과에는 사진 주소가 없어서 약 정보 조회로 받는다. 못 받으면 사진 없이 그대로 낸다.
+     */
+    private void attachPhotos(List<Drug> found) {
+        io.execute(() -> {
+            List<Drug> withPhotos = new ArrayList<>();
+            for (Drug drug : found) {
+                withPhotos.add(withPhoto(drug));
+            }
+            scheduler.schedule(() -> {
+                isLoading.setValue(false);
+                drugs.setValue(withPhotos);
+            }, 0);
+        });
+    }
+
+    private Drug withPhoto(Drug drug) {
+        if (drug.getItemSeq().isEmpty()) {
+            return drug;
+        }
+        try {
+            MedicationInfo info = medications.getMedication(drug.getItemSeq());
+            return info != null && info.itemImageUrl != null ? drug.withImageUrl(info.itemImageUrl) : drug;
+        } catch (ApiException e) {
+            return drug;
+        }
     }
 
     private static String messageOf(ApiException e) {

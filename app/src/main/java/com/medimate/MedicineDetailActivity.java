@@ -16,6 +16,7 @@ import com.medimate.data.medication.MedicationRepository;
 import com.medimate.model.Drug;
 import com.medimate.tts.TtsManager;
 import com.medimate.ui.EdgeToEdgeHelper;
+import com.medimate.ui.PillPhoto;
 import com.medimate.ui.Notice;
 
 /**
@@ -67,6 +68,8 @@ public class MedicineDetailActivity extends AppCompatActivity {
         }
         tvTitle.setText(drug.getName());
         tvMedicineName.setText(drug.getName());
+        // 알약 분석에서 온 약이면 대표 카드의 아이콘 자리에 식약처 약 사진을 보여 준다 (없으면 아이콘 그대로)
+        PillPhoto.into(findViewById(R.id.img_capsule), drug.getImageUrl());
         String announce = getIntent().getStringExtra(EXTRA_ANNOUNCE);
         if (announce != null && savedInstanceState == null) {
             tts.speak(announce);

@@ -407,6 +407,12 @@
     <string name="detail_add_my_medicine">내 약에 추가</string>
     <string name="detail_add_reminder">복용 알림 만들기</string>
     <string name="pill_analyzing_failed">분석하지 못했어요</string>
+    <string name="pill_reference_photo">식약처 약 사진</string>
+    <string name="medicine_icon">약 아이콘</string>
+    <string name="bag_analyzing_title">약 봉투 분석</string>
+    <string name="bag_analyzing_headline">약 봉투를 분석하고 있어요</string>
+    <string name="bag_analyzing_description">약 이름과 복용 정보를 읽고 있습니다.
+잠시만 기다려 주세요.</string>
     <string name="pill_analyzing_retake">다시 찍기</string>
     <string name="pill_result_one">%s 같아요. 약 설명과 주의사항을 확인해 보세요.</string>
     <string name="pill_candidates_description">비슷한 약이에요. 알약 모양을 비교해 보세요</string>

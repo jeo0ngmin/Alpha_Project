@@ -144,6 +144,10 @@
             android:name=".PillAnalyzingActivity"
             android:exported="false" />
 
+        <activity
+            android:name=".BagAnalyzingActivity"
+            android:exported="false" />
+
 
         <!-- ========================= -->
         <!-- 복약 알림 / 스케줄 -->

@@ -19,6 +19,7 @@ public class Drug implements Serializable {
     private final String warning;      // e약은요 경고 + 주의사항 (허가정보면 중요한 항목만)
     private final String warningFull;  // 허가정보 주의사항 원문 전체. 고른 것이 없으면 ""
     private final String ingredient;   // 허가정보 원료성분. 없으면 ""
+    private String imageUrl = "";      // 식약처 낱알 사진 주소. 알약 분석 결과에서만 채운다
 
     public Drug(String name, String entpName, String itemSeq, String dosage, String storage,
                 String description, String warning) {
@@ -41,6 +42,18 @@ public class Drug implements Serializable {
         this.warning = warning;
         this.warningFull = warningFull == null ? "" : warningFull;
         this.ingredient = ingredient == null ? "" : ingredient;
+    }
+
+    /** 식약처 낱알 사진 주소를 붙인 복사본. 알약 분석 결과 화면이 사진을 보여 줄 때 쓴다 */
+    public Drug withImageUrl(String url) {
+        Drug copy = new Drug(name, entpName, itemSeq, dosage, storage, description, warning, warningFull, ingredient);
+        copy.imageUrl = url == null ? "" : url.trim();
+        return copy;
+    }
+
+    /** 없으면 "" */
+    public String getImageUrl() {
+        return imageUrl == null ? "" : imageUrl;
     }
 
     public String getName() {
