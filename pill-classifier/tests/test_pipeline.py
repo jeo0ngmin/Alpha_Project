@@ -335,6 +335,35 @@ def test_exact_imprint_on_untrained_rival_blocks_confidence(tmp_path):
     assert [c.item_seq for c in ident.imprint_candidates(sure)] == ["2", "3"]  # 학습하지 않은 1위면 더한다
 
 
+def test_confident_imprint_lifts_item_whose_shape_also_matches(tmp_path, monkeypatch):
+    # 시연(2026-12-02): 노란 타원형 R5를 정확히 읽었는데 임베딩이 둥근 R5 약을 더 높게 봐서 둥근 약이 1위였다
+    db = PillDB(tmp_path / "pills.db")
+    db.upsert_many([
+        {"ITEM_SEQ": "1", "ITEM_NAME": "둥근R5", "DRUG_SHAPE": "원형", "COLOR_CLASS1": "노랑", "PRINT_BACK": "R5"},
+        {"ITEM_SEQ": "2", "ITEM_NAME": "타원R5", "DRUG_SHAPE": "타원형", "COLOR_CLASS1": "노랑", "PRINT_FRONT": "R5",
+         "PRINT_BACK": "분할선"},
+        {"ITEM_SEQ": "3", "ITEM_NAME": "타원무각인", "DRUG_SHAPE": "타원형", "COLOR_CLASS1": "노랑"},
+    ])
+    db.close()
+    ident = PillIdentifier(tmp_path / "pills.db", use_ocr=False, trusted_items={"1", "2", "3"})
+    # 임베딩 대신: 둥근 약을 더 닮았다고 보는 값
+    fake = {"1": 0.34, "2": 0.19, "3": 0.3}
+    ident.embedder = object()
+    monkeypatch.setattr(ident, "_embedding_scores",
+                        lambda obs: np.array([fake[it["item_seq"]] for it in ident.items], np.float32))
+
+    def observe(text, conf):
+        o = PillObservation(crop=np.zeros((8, 8, 3), np.uint8), shape="타원형", colors=["노랑"], imprint=text,
+                            imprint_conf=conf, bbox=(0, 0, 8, 8), area=64.0)
+        return ident.identify([o], topk=3)
+
+    res = observe("R5", 0.94)
+    assert res.candidates[0].item_seq == "2"
+    assert res.low_confidence  # 보너스로 1위가 바뀌었으면 Claude 재비교로 넘긴다
+    assert observe("R5", 0.5).candidates[0].item_seq == "1"  # 판독이 불확실하면 더하지 않는다
+    assert observe("R", 0.99).candidates[0].item_seq != "2"  # 한 글자는 우연히 맞는 약이 많다
+
+
 def test_glare_and_partial_regions_are_dropped():
     import cv2
 

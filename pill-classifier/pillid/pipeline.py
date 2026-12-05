@@ -11,7 +11,7 @@ from .db import PillDB
 from .detect import PillDetector
 from .imaging import (PillRegion, canonical_crop, drop_glare_and_partial, preprocess, read_image,
                       region_in_original)
-from .ocr import ImprintReader, imprint_pair_score, imprint_tokens
+from .ocr import ImprintReader, canonical_imprint, imprint_pair_score, imprint_tokens
 
 # 사용 가능한 단서만 골라 합이 1이 되도록 다시 정규화해서 쓴다.
 # 각인·색·모양의 비율(80:10:10)과 신뢰도 기준은 scripts/tune_scoring.py로 고른 값이다. 참조 사진으로 75:12.5:12.5를
@@ -53,6 +53,16 @@ IMPRINT_EXTRA = 3
 # OCR이 AST로 읽자 각인 AST인 다른 약이 더해져 Claude가 그쪽을 골랐다(1위 정답 3장 → 저신뢰 오답). 사진 분석만 기록했을 때
 # 이 3장은 2위와 0.06~0.10, 추가 후보로 정답을 찾은 처음 보는 약 사진은 0.01~0.02 차이였다. 2026-11
 EXTRA_SKIP_MARGIN = 0.05
+# 각인을 확실하게 읽었으면 각인과 모양이 모두 맞는 약에 점수를 더한다. 폰 사진은 학습 사진(AI Hub 촬영)과 달라
+# 임베딩이 엉뚱한 값을 내는데, 모양 비중은 4.5%뿐이라 각인만 같은 다른 모양 약에 밀렸다. 2026-12-02 시연에서
+# 노란 타원형 "R5"(로수젯정10/5, 학습한 약)를 OCR이 정확히 읽었는데 임베딩 0.19로 17위, 둥근 "R5" 약들이 1~5위였다.
+# 색도 맞아야 한다: 판독기는 S와 5를 같은 글자로 보아 "R5"가 각인 "s r"·"S분할선R"인 하얀·주황 타원형 약과도 만점으로 맞았다.
+# AI Hub 실제 사진 276쌍(앞면만·양면 모두): 1위 정답 273 그대로, 확신 오답 0 그대로이고 시연 R5 사진은 17위 → 1위.
+# 보너스 0.15부터, 색 조건 0.5에서는 AI Hub 정답이 1~8건 밀렸다. 2026-12-03
+AGREE_BONUS = 0.1
+AGREE_MIN_CONF = 0.8  # OCR 판독 확신도. 비전 모델(Claude)의 판독은 읽기 어렵다고 하지 않았으면 그대로 쓴다
+AGREE_MIN_LEN = 2
+AGREE_MIN_COLOR = 0.75
 
 
 @dataclass
@@ -235,6 +245,12 @@ class PillIdentifier:
         total = sum(BASE_WEIGHTS[k] for k in parts)
         weights = {k: BASE_WEIGHTS[k] / total for k in parts}
         score = sum(weights[k] * parts[k] for k in parts)
+        agree = self._imprint_shape_agree(obs, ai, parts)
+        lifted = False
+        if agree is not None:
+            plain_top = int(np.argmax(score))
+            score = score + AGREE_BONUS * agree
+            lifted = int(np.argmax(score)) != plain_top
 
         order = np.argsort(-score, kind="stable")[:topk]
         candidates = []
@@ -252,10 +268,26 @@ class PillIdentifier:
                 imprint_ok or parts0.get("embedding", 0.0) >= LOW_CONF_EMBEDDING - eps)
         else:
             low = top < LOW_CONF_SCORE - eps or (top - second) < LOW_CONF_MARGIN - eps or not imprint_ok
+        # 보너스로 1위가 바뀌었으면 사진 분석만으로 확신하지 않는다. 서버가 Claude에게 다시 비교시킨다
+        low = low or lifted
         res = Identification(obs, candidates, weights, low, exact, parts.get("imprint"), score, parts)
         if candidates and (not self.is_trusted(candidates[0].item_seq) or self.imprint_rival(res, candidates[0].item_seq)):
             res.low_confidence = True
         return res
+
+    def _imprint_shape_agree(self, obs: list[PillObservation], ai: AiObservation | None,
+                             parts: dict) -> np.ndarray | None:
+        """각인을 확실하게 읽었을 때, 각인과 모양이 모두 맞는 품목(1.0)과 아닌 품목(0.0). 확실한 판독이 없으면 None."""
+        if "imprint" not in parts:
+            return None
+        texts = [o.imprint for o in obs if o.imprint_conf >= AGREE_MIN_CONF]
+        if ai is not None and ai.imprints:
+            texts += [t for t in ai.imprints if t]
+        if not any(len(canonical_imprint(t)) >= AGREE_MIN_LEN for t in texts):
+            return None
+        agree = ((parts["imprint"] >= LOW_CONF_IMPRINT - 1e-6) & (parts["shape"] >= 1.0 - 1e-6)
+                 & (parts["color"] >= AGREE_MIN_COLOR - 1e-6))
+        return agree.astype(np.float32)
 
     def _candidate(self, i: int, score: np.ndarray, parts: dict) -> Candidate:
         it = self.items[i]

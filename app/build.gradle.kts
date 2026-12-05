@@ -31,7 +31,8 @@ android {
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
-        // 백엔드 주소(알약·약봉투 API). 실제 폰은 gradle.properties에 medimate.apiBaseUrl=http://<PC IP>:8080/
+        // 백엔드 주소(알약·약봉투 API). gradle.properties의 medimate.apiBaseUrl(기본: 배포 서버)을 쓴다.
+        // PC에서 띄운 백엔드를 쓰려면 그 값을 http://10.0.2.2:8080/ (에뮬레이터)나 http://<PC IP>:8080/ 로 바꾼다
         buildConfigField("String", "API_BASE_URL", "\"${providers.gradleProperty("medimate.apiBaseUrl").orElse("http://10.0.2.2:8080/").get()}\"")
 
         listOf("CLOVA_OCR_INVOKE_URL", "CLOVA_OCR_SECRET", "OPENAI_API_KEY", "DATA_GO_KR_SERVICE_KEY",
