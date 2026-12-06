@@ -9,6 +9,7 @@ import androidx.lifecycle.MutableLiveData;
 
 import com.medimate.BuildConfig;
 import com.medimate.data.RecommendationRepository;
+import com.medimate.data.medication.MedicationRepository;
 import com.medimate.data.firestore.FirestoreRecommendationRepository;
 import com.medimate.recommend.ClaudeSymptomAnalyzer;
 import com.medimate.recommend.KnowledgeBase;
@@ -43,6 +44,11 @@ public class RecommendChatViewModel extends AndroidViewModel {
     /** 추천 전에 한 번 묻는다 (설계문서 8-2). 지병 때문에 생긴 증상일 수 있어서다 (예: 당뇨병성 신경병증의 손발 저림) */
     static final String MSG_HISTORY = "영양제를 알려 드리기 전에 여쭤볼게요. "
             + "평소 앓고 계신 병이 있거나 드시고 있는 약이 있으세요? 없으면 없다고 말씀해 주세요.";
+    /** 복용 기록을 참고하기로 했을 때의 지병·약 질문. 기록에 없는 것만 묻는다 (설계문서 8-10) */
+    static final String MSG_HISTORY_WITH_RECORDS = "네, 기록을 참고할게요. "
+            + "기록 말고도 평소 앓고 계신 병이 있거나 드시고 있는 약이 있으세요? 없으면 없다고 말씀해 주세요.";
+    static final String MSG_RECORDS_DECLINED = "네, 기록은 참고하지 않을게요. ";
+    static final String MSG_RECORDS_AGAIN = "복용 기록을 참고할까요? 예 또는 아니요로 말씀해 주세요.";
     /** 제품 링크 말풍선 (설계문서 8-9). 쿠팡 검색 순서는 광고·판매 순위라 직접 확인을 안내한다 */
     static final String MSG_PRODUCTS = "추천한 성분의 제품을 쿠팡에서 찾아볼 수 있게 아래에 버튼을 붙였어요. "
             + "쿠팡의 검색 순서는 광고나 판매 순위라서, 제품을 고르기 전에 성분과 함량, 주의사항을 꼭 확인하세요.";
@@ -64,6 +70,14 @@ public class RecommendChatViewModel extends AndroidViewModel {
     private boolean historyAsked = false;
     /** 이번 상담에서 약·질환 연결을 확인받았는지 */
     private boolean confirmAsked = false;
+    /** 최근 복용 기록 (설계문서 8-10). 불러오는 중이면 null */
+    private IntakeHistory recentIntakes = null;
+    /** 이번 상담에서 복용 기록을 참고할지 물었는지 */
+    private boolean recordsAsked = false;
+    /** 복용 기록 질문의 답을 기다리는 중. 이 답은 Claude에 묻지 않고 앱이 예/아니요로 읽는다 */
+    private boolean awaitingRecordsAnswer = false;
+    /** 예/아니요를 알아듣지 못해 한 번 다시 물었는지 */
+    private boolean recordsReasked = false;
 
     private final List<ChatMessage> messages = new ArrayList<>();
     private final MutableLiveData<List<ChatMessage>> messagesLive = new MutableLiveData<>();
@@ -77,6 +91,14 @@ public class RecommendChatViewModel extends AndroidViewModel {
         knowledge = BuildConfig.DEBUG ? loadKnowledge(application) : KnowledgeBase.empty();
         reply = engine == null ? null : new RecommendReply(engine, warnings, knowledge);
         bot(engine == null ? MSG_RULES_FAILED : MSG_WELCOME);
+        loadRecentIntakes();
+    }
+
+    /** 최근 복용 기록을 미리 불러 둔다. 질문할 때까지 못 받으면 묻지 않고 넘어간다 */
+    private void loadRecentIntakes() {
+        recentIntakes = null;
+        MedicationRepository.get(getApplication()).loadRecentTaken(IntakeHistory.DAYS,
+                records -> recentIntakes = IntakeHistory.of(records));
     }
 
     public LiveData<List<ChatMessage>> getMessages() {
@@ -99,6 +121,10 @@ public class RecommendChatViewModel extends AndroidViewModel {
         }
         messages.add(new ChatMessage(ChatMessage.Role.USER, text));
         messagesLive.setValue(messages);
+        if (awaitingRecordsAnswer) {
+            answerRecords(text);
+            return;
+        }
         isLoading.setValue(true);
         conversation.add(new SymptomAnalyzer.Turn(true, text));
 
@@ -143,6 +169,14 @@ public class RecommendChatViewModel extends AndroidViewModel {
         }
         boolean medical = !reply.medicalRules(analysis).isEmpty();
         boolean hasCandidates = reply.hasCandidates(analysis);
+        // 지병·약을 묻기 전에, 앱에 최근 복용 기록이 있으면 참고할지 먼저 묻는다 (설계문서 8-10)
+        if (!medical && hasCandidates && !historyAsked && !recordsAsked
+                && recentIntakes != null && !recentIntakes.isEmpty()) {
+            recordsAsked = true;
+            awaitingRecordsAnswer = true;
+            ask(recentIntakes.question());
+            return;
+        }
         if (!medical && hasCandidates && !historyAsked) {
             historyAsked = true;
             ask(MSG_HISTORY);
@@ -182,6 +216,24 @@ public class RecommendChatViewModel extends AndroidViewModel {
         return new ArrayList<>(names);
     }
 
+    /**
+     * 복용 기록 질문의 답. "예"면 기록을 사용자 말 뒤에 붙여 Claude가 약으로 다루게 하고, 이어서 지병·약을 묻는다.
+     * 알아듣지 못하면 한 번 다시 묻고, 그래도 모르면 참고하지 않는다 (동의한 경우에만 기록을 보낸다).
+     */
+    private void answerRecords(String text) {
+        IntakeHistory.Answer answer = IntakeHistory.answer(text);
+        if (answer == IntakeHistory.Answer.UNKNOWN && !recordsReasked) {
+            recordsReasked = true;
+            bot(MSG_RECORDS_AGAIN);
+            return;
+        }
+        awaitingRecordsAnswer = false;
+        boolean use = answer == IntakeHistory.Answer.YES && recentIntakes != null;
+        conversation.add(new SymptomAnalyzer.Turn(true, use ? text + "\n\n" + recentIntakes.promptNote() : text));
+        historyAsked = true;
+        ask(use ? MSG_HISTORY_WITH_RECORDS : MSG_RECORDS_DECLINED + MSG_HISTORY);
+    }
+
     private void ask(String question) {
         conversation.add(new SymptomAnalyzer.Turn(false, question));
         bot(question);
@@ -199,6 +251,11 @@ public class RecommendChatViewModel extends AndroidViewModel {
         followUps = 0;
         historyAsked = false;
         confirmAsked = false;
+        recordsAsked = false;
+        awaitingRecordsAnswer = false;
+        recordsReasked = false;
+        // 상담 사이에 새로 기록한 복용도 다음 상담에 반영한다
+        loadRecentIntakes();
     }
 
     private void bot(String text) {
@@ -213,7 +270,8 @@ public class RecommendChatViewModel extends AndroidViewModel {
             warningScopes.put(warning.getId(), (warning.isEmergency() ? "[응급] " : "") + warning.getSymptoms());
         }
         return new SymptomAnalyzer.Vocabulary(engine.concernScopes(), warningScopes,
-                knowledge.triageScopes(), knowledge.linkTargets(), knowledge.ingredientIds());
+                knowledge.triageScopes(), knowledge.linkTargets(), knowledge.ingredientIds(),
+                engine.ingredientNames());
     }
 
     private static RecommendEngine loadEngine(Application application) {

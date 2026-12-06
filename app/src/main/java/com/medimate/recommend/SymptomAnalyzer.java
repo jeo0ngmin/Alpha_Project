@@ -35,15 +35,24 @@ public interface SymptomAnalyzer {
         public final Map<String, String> linkTargets;
         /** 근거 규칙의 성분 id. AI 추천 성분을 여기에 맞춘다 (설계문서 8-8, 디버그 빌드만) */
         public final List<String> ingredientIds;
+        /** 규칙 표 성분 id → 성분 이름. 복용 기록에서 이미 먹고 있는 성분을 고를 때 쓴다 (설계문서 8-10) */
+        public final Map<String, String> ingredientNames;
 
         public Vocabulary(Map<String, String> concerns, Map<String, String> warnings,
                           Map<String, String> triage, Map<String, String> linkTargets,
                           List<String> ingredientIds) {
+            this(concerns, warnings, triage, linkTargets, ingredientIds, new LinkedHashMap<>());
+        }
+
+        public Vocabulary(Map<String, String> concerns, Map<String, String> warnings,
+                          Map<String, String> triage, Map<String, String> linkTargets,
+                          List<String> ingredientIds, Map<String, String> ingredientNames) {
             this.concerns = new LinkedHashMap<>(concerns);
             this.warnings = new LinkedHashMap<>(warnings);
             this.triage = new LinkedHashMap<>(triage);
             this.linkTargets = new LinkedHashMap<>(linkTargets);
             this.ingredientIds = new ArrayList<>(ingredientIds);
+            this.ingredientNames = new LinkedHashMap<>(ingredientNames);
         }
     }
 

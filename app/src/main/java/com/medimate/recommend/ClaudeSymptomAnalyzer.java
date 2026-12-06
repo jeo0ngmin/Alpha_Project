@@ -181,6 +181,8 @@ public class ClaudeSymptomAnalyzer implements SymptomAnalyzer {
             + "약·질환 연결 목록 (id: 이름):\n"
             + "{LINKS}\n"
             + "성분 id 목록: {INGREDIENT_IDS}\n"
+            + "규칙 표 성분 목록 (id: 성분 이름):\n"
+            + "{INGREDIENT_NAMES}\n"
             + "규칙:\n"
             + "- 매 턴 가장 먼저, 사용자가 말한 상황이 병원 안내 목록의 [응급] 항목이나 응급·진료 확인 목록에 "
             + "해당하는지 본다. [응급] 항목에 해당하면 warnings에, 응급·진료 확인 목록에 해당하면 triage에 그 이름을 넣고, "
@@ -224,6 +226,13 @@ public class ClaudeSymptomAnalyzer implements SymptomAnalyzer {
             + "사용자가 아니라고 하거나 정정하면 새 정보로 고친다. 앞뒤가 다르면 더 최근에 말한 내용을 따른다.\n"
             + "- 사용자가 말한 증상이 병원 안내 목록의 증상에 해당하면 warnings에 그 이름을 넣는다. "
             + "고민 항목 선택과 따로 판단하고, 해당하지 않으면 빈 배열로 둔다. 안내 문구는 앱이 붙이므로 쓰지 않는다.\n"
+            + "- 사용자 말 뒤에 \"" + "[앱에 기록된 최근" + "\"로 시작하는 복용 내역이 붙어 있으면, 사용자가 참고해 달라고 "
+            + "동의한 앱의 복용 기록이다. 그 안의 약도 사용자가 말한 약처럼 medications와 links에 넣는다(raw_name은 기록의 이름 그대로). "
+            + "기록이 있다고 증상을 짐작하거나 지병을 추측하지 않는다.\n"
+            + "- taking_ingredients: 복용 기록이나 사용자 말에서 이미 먹고 있다고 분명히 알 수 있는 건강기능식품 성분이 "
+            + "규칙 표 성분 목록에 있으면 raw_name(기록·말의 이름 그대로)과 그 id를 넣는다. 제품명이라도 주성분이 분명하면 넣고, "
+            + "종합비타민처럼 무엇이 들었는지 분명하지 않으면 넣지 않는다. 없으면 빈 배열로 둔다.\n"
+            + "- ai_suggestions에는 이미 먹고 있는 성분과 같은 성분을 고르지 않는다.\n"
             + "- needs_more_info가 false면 follow_up_question은 빈 문자열로 둔다.";
 
     static String systemPrompt(Vocabulary v) {
@@ -231,7 +240,8 @@ public class ClaudeSymptomAnalyzer implements SymptomAnalyzer {
                 .replace("{WARNINGS}", bulletList(v.warnings))
                 .replace("{TRIAGE}", bulletList(v.triage))
                 .replace("{LINKS}", bulletList(v.linkTargets))
-                .replace("{INGREDIENT_IDS}", v.ingredientIds.isEmpty() ? "(없음)" : String.join(", ", v.ingredientIds));
+                .replace("{INGREDIENT_IDS}", v.ingredientIds.isEmpty() ? "(없음)" : String.join(", ", v.ingredientIds))
+                .replace("{INGREDIENT_NAMES}", bulletList(v.ingredientNames));
     }
 
     private static String bulletList(Map<String, String> entries) {
@@ -286,6 +296,14 @@ public class ClaudeSymptomAnalyzer implements SymptomAnalyzer {
                         "caution", map("type", "string"),
                         "ingredient_id", enumOf(ingredientIds)),
                 "required", Arrays.asList("symptom", "ingredient", "reason", "caution", "ingredient_id"),
+                "additionalProperties", false)));
+
+        properties.put("taking_ingredients", arrayOf(map(
+                "type", "object",
+                "properties", map(
+                        "raw_name", map("type", "string"),
+                        "ingredient_id", enumOf(new ArrayList<>(v.ingredientNames.keySet()))),
+                "required", Arrays.asList("raw_name", "ingredient_id"),
                 "additionalProperties", false)));
 
         return JsonOutputFormat.Schema.builder()
@@ -347,6 +365,14 @@ public class ClaudeSymptomAnalyzer implements SymptomAnalyzer {
                     s.getCaution(), id));
         }
         result.aiSuggestions = suggestions;
+        // 이미 먹는 성분은 규칙 표 성분 id만 남긴다
+        List<SymptomAnalysis.Taking> taking = new ArrayList<>();
+        for (SymptomAnalysis.Taking t : result.getTakingIngredients()) {
+            if (v.ingredientNames.containsKey(t.getIngredientId())) {
+                taking.add(t);
+            }
+        }
+        result.takingIngredients = taking;
         return result;
     }
 

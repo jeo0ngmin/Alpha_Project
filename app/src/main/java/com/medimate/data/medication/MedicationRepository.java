@@ -202,6 +202,28 @@ public final class MedicationRepository {
         }
     }
 
+    /**
+     * 오늘까지 최근 days일의 복용 완료 기록. 서버 기록을 먼저 받아 합치고, 실패하면 기기 기록만 돌려준다.
+     * 로그인하지 않았거나 카카오 사용자면 빈 목록 (설계문서 8-10).
+     */
+    public void loadRecentTaken(int days, Result<List<IntakeRecord>> result) {
+        String owner = currentOwner();
+        if (owner == null) {
+            post(result, new java.util.ArrayList<>());
+            return;
+        }
+        LocalDate to = LocalDate.now();
+        LocalDate from = to.minusDays(days - 1L);
+        network.execute(() -> {
+            try {
+                mergeIntakes(owner, from, to);
+            } catch (RemoteStoreException e) {
+                Log.w(TAG, "최근 복용 기록 조회 실패, 기기 기록만 씀: " + e.getMessage());
+            }
+            io.execute(() -> post(result, dao.takenIntakes(owner, from.toString(), to.toString())));
+        });
+    }
+
     /** 화면이 보는 날짜 범위의 기록만 서버에서 받아 합친다. 실패해도 기기 데이터로 화면은 동작한다 */
     public void loadRange(LocalDate from, LocalDate to) {
         String owner = currentOwner();

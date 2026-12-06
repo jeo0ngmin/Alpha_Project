@@ -57,6 +57,21 @@ public class RecommendEngine {
         return scopes;
     }
 
+    /**
+     * 규칙 표 성분 id → 성분 이름 (표 순서대로). 이미 먹고 있는 성분을 표의 성분과 맞출 때 보기로 준다 (설계문서 8-10).
+     */
+    public Map<String, String> ingredientNames() {
+        Map<String, String> names = new LinkedHashMap<>();
+        for (RecommendRule rule : rules) {
+            for (String id : rule.getIngredientIds()) {
+                if (!names.containsKey(id)) {
+                    names.put(id, rule.getIngredient());
+                }
+            }
+        }
+        return names;
+    }
+
     /** 고민 목록에 해당하는 규칙을 표 순서대로 돌려준다. 없으면 빈 목록 */
     public List<RecommendRule> recommend(Collection<String> concerns) {
         List<RecommendRule> matched = new ArrayList<>();
