@@ -63,6 +63,8 @@ __pycache__/
 /pill-classifier/.mfds_service_key
 /pill-classifier/.anthropic_key
 /pill-classifier/.clova_ocr
+/pill-classifier/.naver_client_id
+/pill-classifier/.naver_client_secret
 # backend: 빌드 결과와 업로드된 사진
 /backend/build/
 /backend/.gradle/

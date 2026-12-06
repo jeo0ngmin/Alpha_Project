@@ -113,7 +113,7 @@ public class ChatbotActivity extends AppCompatActivity {
         tts.speak(question + ". 전송 버튼을 누르면 물어볼게요.");
     }
 
-    /** 쿠팡 검색 화면을 연다. 쿠팡 앱이 있으면 앱이, 없으면 브라우저가 연다 (설계문서 8-9) */
+    /** 제품명·성분 네이버 검색을 브라우저로 연다 (설계문서 8-11) */
     private void openLink(ProductLinks.Link link) {
         try {
             startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(link.url)));

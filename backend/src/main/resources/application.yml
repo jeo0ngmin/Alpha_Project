@@ -67,6 +67,13 @@ medimate:
       model-id: ${BEDROCK_MODEL_ID:}
       # mantle(기본, 새 방식) 또는 runtime(예전 방식 InvokeModel. Claude Opus 4.6·Sonnet 4.6은 이쪽만 된다)
       api: ${BEDROCK_API:mantle}
+  naver:
+    # NAVER API HUB(네이버 클라우드 플랫폼) 키. 영양제 인기 제품(쇼핑인사이트·이미지 검색)에 쓴다. 없으면 제품 조회만 끈다.
+    client-id: ${NAVER_CLIENT_ID:}
+    client-id-file: ${NAVER_CLIENT_ID_FILE:../pill-classifier/.naver_client_id}
+    client-secret: ${NAVER_CLIENT_SECRET:}
+    client-secret-file: ${NAVER_CLIENT_SECRET_FILE:../pill-classifier/.naver_client_secret}
+    base-url: ${NAVER_HUB_BASE_URL:}
   auth:
     # Firebase 프로젝트 ID. 넣으면 앱이 보낸 Firebase 로그인 토큰을 확인한다. 비우면 로그인 없이 받는다.
     firebase-project-id: ${FIREBASE_PROJECT_ID:}

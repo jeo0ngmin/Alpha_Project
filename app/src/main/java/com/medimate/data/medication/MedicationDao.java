@@ -59,6 +59,11 @@ public abstract class MedicationDao {
             + IntakeRecord.STATUS_TAKEN + "' AND scheduledDate BETWEEN :from AND :to")
     public abstract List<String> takenKeys(String owner, String from, String to);
 
+    /** 기간 안의 복용 완료 기록 (영양제 추천에서 최근 복용 내역을 참고할 때 쓴다, 설계문서 8-10) */
+    @Query("SELECT * FROM medication_intakes WHERE ownerUid = :owner AND status = '"
+            + IntakeRecord.STATUS_TAKEN + "' AND scheduledDate BETWEEN :from AND :to ORDER BY scheduledDate")
+    public abstract List<IntakeRecord> takenIntakes(String owner, String from, String to);
+
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     public abstract void upsertIntake(IntakeRecord record);
 

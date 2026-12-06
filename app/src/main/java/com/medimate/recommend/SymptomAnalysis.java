@@ -41,6 +41,35 @@ public class SymptomAnalysis {
     @SerializedName("ai_suggestions")
     List<AiSuggestion> aiSuggestions;
 
+    @SerializedName("taking_ingredients")
+    List<Taking> takingIngredients;
+
+    /**
+     * 앱의 복용 기록에서 이미 먹고 있다고 분명히 알 수 있는 규칙 표 성분 하나 (설계문서 8-10).
+     * 같은 성분을 또 추천하지 않으려고 쓴다. 빼기만 하는 쪽이라 사용자 확인은 받지 않는다.
+     */
+    public static class Taking {
+        @SerializedName("raw_name")
+        String rawName;
+
+        @SerializedName("ingredient_id")
+        String ingredientId;
+
+        public Taking(String rawName, String ingredientId) {
+            this.rawName = rawName;
+            this.ingredientId = ingredientId;
+        }
+
+        /** 기록에 적힌 이름 그대로 */
+        public String getRawName() {
+            return rawName == null ? "" : rawName.trim();
+        }
+
+        public String getIngredientId() {
+            return ingredientId == null ? "" : ingredientId;
+        }
+    }
+
     /**
      * 규칙 표에 없는 증상에 대해 AI가 고른 건강기능식품 성분 하나 (설계문서 8-1, 2026-10-30 결정).
      * ingredientId는 근거 규칙(8-8)의 성분 id로, 상호작용 확인에 쓴다. 목록에 없으면 OTHER.
@@ -182,6 +211,11 @@ public class SymptomAnalysis {
     /** 규칙 표에 없는 증상에 AI가 고른 성분 (최대 3개) */
     public List<AiSuggestion> getAiSuggestions() {
         return aiSuggestions == null ? new ArrayList<>() : aiSuggestions;
+    }
+
+    /** 복용 기록에서 이미 먹고 있는 규칙 표 성분 (설계문서 8-10). 기록을 참고하지 않으면 빈 목록 */
+    public List<Taking> getTakingIngredients() {
+        return takingIngredients == null ? new ArrayList<>() : takingIngredients;
     }
 
     /** 사용자 말을 정리한 한 줄. 추천 기록 저장(D3)에 쓴다 */

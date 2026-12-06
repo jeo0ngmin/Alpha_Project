@@ -89,6 +89,41 @@ public class RecommendReplyTest {
         assertFalse(text.contains("도움이 될 수 있는 성분"));
     }
 
+    /** 복용 기록에서 이미 먹는 성분은 빼고, 뺐다고 알린다 (설계문서 8-10) */
+    @Test
+    public void ingredientAlreadyTakenIsSkipped() {
+        SymptomAnalysis a = analysis("{\"concerns\":[\"눈 건강\"],"
+                + "\"taking_ingredients\":[{\"raw_name\":\"루테인 지아잔틴\",\"ingredient_id\":\"lutein\"}]}");
+
+        String text = reply.build(a);
+        assertFalse(text.contains("• 루테인"));
+        assertTrue(text.contains("• EPA 및 DHA 함유 유지(오메가3)"));
+        assertTrue(text.contains("이미 드시고 있는 것(루테인 지아잔틴)과 겹쳐서 이번 추천에서 뺀 성분이 있어요: 루테인."));
+        assertFalse(reply.recommendedIngredients(a).contains("루테인"));
+    }
+
+    @Test
+    public void everythingAlreadyTakenSaysNothingMoreToAdd() {
+        SymptomAnalysis a = analysis("{\"concerns\":[\"면역\"],\"taking_ingredients\":["
+                + "{\"raw_name\":\"아연\",\"ingredient_id\":\"zinc\"},"
+                + "{\"raw_name\":\"비타민C 1000\",\"ingredient_id\":\"vitamin_c\"}]}");
+
+        String text = reply.build(a);
+        assertFalse(text.contains("• "));
+        assertTrue(text.contains("더 추천할 성분은 없어요"));
+        assertTrue(reply.recommendedIngredients(a).isEmpty());
+    }
+
+    @Test
+    public void aiSuggestionAlreadyTakenIsSkipped() {
+        SymptomAnalysis a = analysis("{\"concerns\":[],\"unmatched\":true,"
+                + "\"ai_suggestions\":[{\"symptom\":\"두통\",\"ingredient\":\"마그네슘\",\"reason\":\"r\","
+                + "\"caution\":\"c\",\"ingredient_id\":\"magnesium\"}],"
+                + "\"taking_ingredients\":[{\"raw_name\":\"마그네슘\",\"ingredient_id\":\"magnesium\"}]}");
+
+        assertFalse(reply.build(a).contains("• 마그네슘"));
+    }
+
     @Test
     public void confirmedWarfarinAddsOmega3Note() {
         SymptomAnalysis a = analysis("{\"concerns\":[\"혈행 개선\"],"
@@ -229,5 +264,25 @@ public class RecommendReplyTest {
         String text = plain.build(a);
         assertFalse(text.contains("⚠"));
         assertFalse(text.contains("확인할 수 없었어요"));
+    }
+
+    /** 제품 3개 뒤 안내: 기본은 이상 반응 한 줄, 성분 설명은 없다 (설계문서 8-11, 2026-12-07) */
+    @Test
+    public void productFooterIsAdverseLineOnly() {
+        SymptomAnalysis a = analysis("{\"concerns\":[\"위 건강\"]}");
+        assertEquals(RecommendReply.MSG_ADVERSE, reply.productFooter(a));
+    }
+
+    /** 안전 안내는 해당할 때만 덧붙인다: 약을 말했으면 상담 안내, 병원 안내 대상이면 그 문구 */
+    @Test
+    public void productFooterKeepsSafetyNotices() {
+        SymptomAnalysis a = analysis("{\"concerns\":[\"위 건강\"],\"medications\":[\"와파린\"],"
+                + "\"warnings\":[\"stomach_pain\"]}");
+        String footer = reply.productFooter(a);
+
+        assertTrue(footer.startsWith(RecommendReply.MSG_ADVERSE));
+        assertTrue(footer.contains(RecommendReply.MSG_HISTORY_CAUTION));
+        assertTrue(footer.contains("병원에 내원하여"));
+        assertFalse(footer.contains("매스틱검"));
     }
 }

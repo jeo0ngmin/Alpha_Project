@@ -29,6 +29,24 @@ public class ClaudeSymptomAnalyzerParseTest {
         return new SymptomAnalyzer.Vocabulary(concerns, warnings, triage, links, Arrays.asList("magnesium"));
     }
 
+    /** 이미 먹는 성분은 규칙 표 성분 id만 남긴다 (설계문서 8-10) */
+    @Test
+    public void keepsOnlyRuleTableTakingIngredients() {
+        Map<String, String> names = new LinkedHashMap<>();
+        names.put("lutein", "루테인");
+        SymptomAnalyzer.Vocabulary v = new SymptomAnalyzer.Vocabulary(VOCAB.concerns, VOCAB.warnings,
+                VOCAB.triage, VOCAB.linkTargets, VOCAB.ingredientIds, names);
+
+        SymptomAnalysis result = ClaudeSymptomAnalyzer.parse("{\"concerns\":[\"눈 건강\"],\"taking_ingredients\":["
+                + "{\"raw_name\":\"루테인 지아잔틴\",\"ingredient_id\":\"lutein\"},"
+                + "{\"raw_name\":\"홍삼\",\"ingredient_id\":\"red_ginseng\"}]}", v);
+
+        assertEquals(1, result.getTakingIngredients().size());
+        assertEquals("루테인 지아잔틴", result.getTakingIngredients().get(0).getRawName());
+        assertTrue(ClaudeSymptomAnalyzer.systemPrompt(v).contains("- lutein: 루테인"));
+        assertTrue(ClaudeSymptomAnalyzer.schema(v).toString().contains("taking_ingredients"));
+    }
+
     @Test
     public void keepsOnlyAllowedConcerns() {
         SymptomAnalysis result = ClaudeSymptomAnalyzer.parse(

@@ -48,6 +48,17 @@
 
         </com.google.android.material.card.MaterialCardView>
 
+        <!-- 인기 제품 사진 (설계문서 8-11). 사진이 없으면 숨긴다 -->
+        <ImageView
+            android:id="@+id/image_product"
+            android:layout_width="160dp"
+            android:layout_height="160dp"
+            android:layout_marginTop="6dp"
+            android:adjustViewBounds="true"
+            android:background="@android:color/white"
+            android:scaleType="fitCenter"
+            android:visibility="gone" />
+
         <!-- 제품 링크 버튼 (설계문서 8-9). 링크가 없으면 비어 있다 -->
         <LinearLayout
             android:id="@+id/links_container"

@@ -57,7 +57,7 @@ public class MfdsClient {
     }
 
     /** pill-classifier와 같은 키 파일을 함께 쓴다 ("NAME=값" 형식이어도 값만 읽는다). */
-    static String resolveKey(MedimateProperties.Mfds cfg) {
+    public static String resolveKey(MedimateProperties.Mfds cfg) {
         if (cfg.serviceKey() != null && !cfg.serviceKey().isBlank()) {
             return cfg.serviceKey().trim();
         }
