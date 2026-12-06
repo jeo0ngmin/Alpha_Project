@@ -107,6 +107,24 @@ class RecommendReply {
     }
 
     /**
+     * 인기 제품 3개 다음에 붙는 안내 (설계문서 8-11, 2026-12-07 사용자 요청: 성분 추천 설명을 빼고 제품 뒤에 이상 반응 안내만).
+     * 안전 안내는 해당할 때만 덧붙인다: 지병·약을 말했으면 상담 안내, 증상이 병원 안내 대상이면 그 문구.
+     */
+    String productFooter(SymptomAnalysis analysis) {
+        StringBuilder sb = new StringBuilder(MSG_ADVERSE);
+        String history = historyText(analysis.getConditions(), analysis.getMedications());
+        if (!history.isEmpty()) {
+            sb.append("\n\n").append(history).append(' ').append(MSG_HISTORY_CAUTION);
+        }
+        for (SymptomWarning warning : warnings) {
+            if (!warning.isEmergency() && analysis.getWarnings().contains(warning.getId())) {
+                sb.append("\n\n").append(warning.getMessage());
+            }
+        }
+        return sb.toString();
+    }
+
+    /**
      * 증상별로 묶어 성분마다 "성분명 / 효능 / 주의" 세 줄만 보여 준다 (2026-10-30 사용자 요청: 가독성).
      * 규칙 표 성분은 고민 이름으로, AI 성분은 AI가 적은 증상으로 묶는다. 출처 줄은 넣지 않는다.
      * 확인된 약·질환에 걸리는 근거 규칙(디버그 빌드)은 해당 성분 아래에 붙인다.
@@ -324,6 +342,48 @@ class RecommendReply {
             }
         }
         return names;
+    }
+
+    /**
+     * 인기 제품을 찾을 고민 (설계문서 8-11): 추천 성분이 하나라도 남은 규칙 표 고민 + AI가 성분을 고른 증상.
+     * 진료 우선이면 빈 목록.
+     */
+    List<String> productConcerns(SymptomAnalysis analysis) {
+        Set<String> concerns = new LinkedHashSet<>();
+        if (!medicalRules(analysis).isEmpty()) {
+            return new ArrayList<>(concerns);
+        }
+        Map<String, String> taking = takingNames(analysis);
+        for (RecommendRule rule : engine.recommend(analysis.getConcerns())) {
+            if (!overlaps(rule.getIngredientIds(), taking)) {
+                concerns.add(rule.getConcern());
+            }
+        }
+        for (SymptomAnalysis.AiSuggestion s : analysis.getAiSuggestions()) {
+            if (!taking.containsKey(s.getIngredientId()) && !s.getSymptom().isEmpty()) {
+                concerns.add(s.getSymptom());
+            }
+        }
+        return new ArrayList<>(concerns);
+    }
+
+    /**
+     * 사용자가 드시는 것 (설계문서 8-11): 이미 먹는 성분(기록·말에 나온 이름과 규칙 표 이름)과 말한 약.
+     * 비어 있지 않으면 서버가 원료 이름이 모두 적혀 있고 겹치지 않는 제품만 준다.
+     */
+    List<String> productAvoid(SymptomAnalysis analysis) {
+        Set<String> avoid = new LinkedHashSet<>();
+        Map<String, String> table = engine.ingredientNames();
+        for (SymptomAnalysis.Taking t : analysis.getTakingIngredients()) {
+            avoid.add(t.getRawName());
+            String name = table.get(t.getIngredientId());
+            if (name != null) {
+                avoid.add(com.medimate.recommend.ProductLinks.searchTerm(name));
+            }
+        }
+        avoid.addAll(analysis.getMedications());
+        avoid.remove("");
+        return new ArrayList<>(avoid);
     }
 
     /** 추천할 성분이 있는지 (규칙 표 또는 AI). 있으면 답변 전에 지병·약을 묻는다 */

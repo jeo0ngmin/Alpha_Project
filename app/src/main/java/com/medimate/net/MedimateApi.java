@@ -48,6 +48,11 @@ public interface MedimateApi {
     @POST("pill-identification/{jobId}/select")
     Call<ApiResponse<SelectResult>> select(@Path("jobId") String jobId, @Body SelectRequest request);
 
+    /** 고민별 인기 영양제 제품 3개 (설계문서 8-11). 고민과 드시는 약은 건강 정보라 본문으로 보낸다 */
+    @POST("supplements/products")
+    Call<ApiResponse<com.medimate.recommend.model.SupplementProducts>> supplementProducts(
+            @Body com.medimate.recommend.model.SupplementProductsRequest request);
+
     @GET("pill-identification/search")
     Call<ApiResponse<SearchResult>> search(@Query("drugShape") String drugShape,
                                            @Query("colorClass") List<String> colorClass,

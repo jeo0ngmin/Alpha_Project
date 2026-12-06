@@ -76,7 +76,7 @@ public class FirebaseAuthFilter extends OncePerRequestFilter {
         boolean signedImage = "GET".equals(request.getMethod()) && path.matches("/files/images/[^/]+/content");
         boolean protectedApi = path.startsWith("/files/") || path.startsWith("/pill-identification")
                 || path.startsWith("/recognition") || path.startsWith("/medications/")
-                || path.startsWith("/claude/");
+                || path.startsWith("/claude/") || path.startsWith("/supplements/");
         return signedImage || !protectedApi;
     }
 

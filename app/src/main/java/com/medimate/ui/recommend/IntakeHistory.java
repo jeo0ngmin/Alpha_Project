@@ -40,6 +40,15 @@ final class IntakeHistory {
         this.entries = entries;
     }
 
+    /** 기록에 있는 이름 (제품을 거를 때 드시는 것으로 보낸다, 설계문서 8-11) */
+    List<String> names() {
+        List<String> names = new ArrayList<>();
+        for (Entry e : entries) {
+            names.add(e.name);
+        }
+        return names;
+    }
+
     static IntakeHistory empty() {
         return new IntakeHistory(new ArrayList<>());
     }
