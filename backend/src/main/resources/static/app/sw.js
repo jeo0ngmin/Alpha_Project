@@ -1,6 +1,6 @@
 // 홈 화면에 추가할 수 있게 하는 최소한의 서비스 워커.
 // 사진·분석 결과는 저장하지 않는다. 화면 파일만 네트워크가 끊겼을 때 대신 쓴다.
-const CACHE = "medimate-web-v8";
+const CACHE = "medimate-web-v9";
 const SHELL = ["./", "index.html", "style.css", "app.js", "api.js", "auth.js", "doses.js", "image.js", "speech.js",
   "logo.png", "icon-192.png", "manifest.webmanifest"];
 

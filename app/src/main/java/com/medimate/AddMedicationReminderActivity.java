@@ -533,8 +533,9 @@ public class AddMedicationReminderActivity extends AppCompatActivity {
                     drug.getItemSeq();
 
 
+            // 알림 이름은 화면용으로 맞춘 이름 ("로수젯정 10/5mg"). 사용자가 고칠 수 있다
             nameInput.setText(
-                    drug.getName()
+                    com.medimate.ui.drug.DrugNames.display(drug.getName())
             );
 
 

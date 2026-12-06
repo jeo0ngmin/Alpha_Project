@@ -50,4 +50,14 @@ public class PillViewModelPickTest {
     public void noCandidatesGivesEmptyList() {
         assertEquals(0, PillViewModel.pick(job(true, 0)).size());
     }
+
+    @Test
+    public void noteShowsMatchPercentBeforeCompany() {
+        PillCandidate c = candidate("1");
+        c.matchScore = 0.8266;
+        c.entpName = "한미약품(주)";
+        assertEquals("일치도 83% · 한미약품(주)", PillViewModel.note(c));
+        c.entpName = null;
+        assertEquals("일치도 83%", PillViewModel.note(c));
+    }
 }

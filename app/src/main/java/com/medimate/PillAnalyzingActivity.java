@@ -107,7 +107,7 @@ public class PillAnalyzingActivity extends AppCompatActivity {
             // 이 화면은 곧 닫히므로 안내는 상세 화면이 읽는다
             startActivity(MedicineDetailActivity.newIntent(this, drug)
                     .putExtra(MedicineDetailActivity.EXTRA_ANNOUNCE,
-                            result.spoken != null ? result.spoken : getString(R.string.pill_result_one, drug.getName())));
+                            result.spoken != null ? result.spoken : getString(R.string.pill_result_one, com.medimate.ui.drug.DrugNames.display(drug.getName()))));
         } else {
             startActivity(OcrResultActivity.candidatesIntent(this, new ArrayList<>(result.drugs), result.notes));
         }

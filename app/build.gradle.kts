@@ -84,6 +84,10 @@ dependencies {
     implementation(libs.work.runtime)
     implementation(libs.exifinterface)
     implementation(libs.glide)
+    // 촬영 화면에 알약·약봉투 가이드 틀을 겹쳐 보여 주려고 앱 안 카메라를 쓴다
+    implementation(libs.camera.camera2)
+    implementation(libs.camera.lifecycle)
+    implementation(libs.camera.view)
 
     testImplementation(libs.junit)
     testImplementation(libs.okhttp.mockwebserver)

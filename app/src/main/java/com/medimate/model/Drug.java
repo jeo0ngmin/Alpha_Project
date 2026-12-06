@@ -20,6 +20,8 @@ public class Drug implements Serializable {
     private final String warningFull;  // 허가정보 주의사항 원문 전체. 고른 것이 없으면 ""
     private final String ingredient;   // 허가정보 원료성분. 없으면 ""
     private String imageUrl = "";      // 식약처 낱알 사진 주소. 알약 분석 결과에서만 채운다
+    private String descriptionFull = ""; // 서버가 설명을 짧은 목록으로 줄였을 때의 원문 ("전체 보기")
+    private String ingredientFull = "";  // 서버가 성분을 줄였을 때의 원문
 
     public Drug(String name, String entpName, String itemSeq, String dosage, String storage,
                 String description, String warning) {
@@ -46,9 +48,35 @@ public class Drug implements Serializable {
 
     /** 식약처 낱알 사진 주소를 붙인 복사본. 알약 분석 결과 화면이 사진을 보여 줄 때 쓴다 */
     public Drug withImageUrl(String url) {
-        Drug copy = new Drug(name, entpName, itemSeq, dosage, storage, description, warning, warningFull, ingredient);
+        Drug copy = copy();
         copy.imageUrl = url == null ? "" : url.trim();
         return copy;
+    }
+
+    /** 짧게 줄인 설명·성분의 원문을 붙인 복사본. 없으면 "" */
+    public Drug withFullTexts(String descriptionFull, String ingredientFull) {
+        Drug copy = copy();
+        copy.descriptionFull = descriptionFull == null ? "" : descriptionFull.trim();
+        copy.ingredientFull = ingredientFull == null ? "" : ingredientFull.trim();
+        return copy;
+    }
+
+    private Drug copy() {
+        Drug copy = new Drug(name, entpName, itemSeq, dosage, storage, description, warning, warningFull, ingredient);
+        copy.imageUrl = imageUrl;
+        copy.descriptionFull = descriptionFull;
+        copy.ingredientFull = ingredientFull;
+        return copy;
+    }
+
+    /** 약 설명 원문 ("전체 보기"). 설명을 줄이지 않았으면 "" */
+    public String getDescriptionFull() {
+        return descriptionFull == null ? "" : descriptionFull;
+    }
+
+    /** 약 성분 원문 ("전체 보기"). 줄이지 않았으면 "" */
+    public String getIngredientFull() {
+        return ingredientFull == null ? "" : ingredientFull;
     }
 
     /** 없으면 "" */

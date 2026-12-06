@@ -28,7 +28,9 @@ public final class MedicationDrugMapper {
                 description.isEmpty() ? Drug.NO_OFFICIAL_INFO : description,
                 sectionText(info, DrugSection.CAUTION),
                 fullText(info, DrugSection.CAUTION),
-                sectionText(info, DrugSection.INGREDIENT));
+                sectionText(info, DrugSection.INGREDIENT))
+                // 서버가 설명·성분을 짧은 목록으로 줄였으면 원문을 "전체 보기"로 볼 수 있게 붙인다
+                .withFullTexts(fullText(info, DrugSection.DESCRIPTION), fullText(info, DrugSection.INGREDIENT));
     }
 
     /** 서버에서 정보를 받지 못했을 때: 가진 값만으로 만든다 */

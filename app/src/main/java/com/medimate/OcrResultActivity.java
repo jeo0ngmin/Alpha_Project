@@ -13,6 +13,7 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.medimate.model.Drug;
 import com.medimate.tts.TtsManager;
 import com.medimate.ui.EdgeToEdgeHelper;
+import com.medimate.ui.drug.DrugNames;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -211,6 +212,8 @@ public class OcrResultActivity extends AppCompatActivity {
                                 R.string.pill_candidates_spoken,
                                 medicineList.size()
                         )
+                                + " "
+                                + spokenCandidates(medicineList)
                 );
             }
 
@@ -284,6 +287,49 @@ public class OcrResultActivity extends AppCompatActivity {
         btnBack.setOnClickListener(
                 v -> finish()
         );
+    }
+
+
+    /**
+     * 화면을 보지 못해도 후보와 일치도를 알 수 있게 읽어 준다:
+     * "1번, 로수젯정 10/5mg, 일치도 83%. 2번, …"
+     */
+    static String spokenCandidates(List<Medicine> list) {
+
+        StringBuilder out =
+                new StringBuilder();
+
+        for (int i = 0; i < list.size(); i++) {
+
+            Medicine m =
+                    list.get(i);
+
+            String info =
+                    m.getInfo() == null
+                            ? ""
+                            : m.getInfo();
+
+            // 회사 이름까지 읽으면 길어서 일치도만 읽는다
+            int dot =
+                    info.indexOf(" · ");
+
+            String score =
+                    dot >= 0
+                            ? info.substring(0, dot)
+                            : info;
+
+            out.append(i + 1)
+                    .append("번, ")
+                    .append(DrugNames.display(m.getName()));
+
+            if (!score.trim().isEmpty()) {
+                out.append(", ").append(score.trim());
+            }
+
+            out.append(". ");
+        }
+
+        return out.toString().trim();
     }
 
 

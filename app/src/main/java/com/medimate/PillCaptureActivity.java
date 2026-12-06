@@ -12,21 +12,19 @@ import android.widget.Toast;
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.appcompat.app.AppCompatActivity;
-import androidx.core.content.FileProvider;
 
 import com.google.android.material.button.MaterialButton;
 import com.medimate.net.LocalNetworkPermission;
 import com.medimate.tts.TtsManager;
 import com.medimate.ui.EdgeToEdgeHelper;
 import com.medimate.ui.LargeText;
+import com.medimate.ui.camera.GuideOverlayView;
+import com.medimate.ui.camera.GuidedCameraActivity;
 
-import java.io.File;
-import java.io.IOException;
 
 public class PillCaptureActivity extends AppCompatActivity {
 
     private static final String STATE_SELECTED_URI = "state_selected_uri";
-    private static final String STATE_CAMERA_URI = "state_camera_uri";
 
     private ImageView imgPillPreview;
     private LinearLayout layoutEmptyPreview;
@@ -34,17 +32,16 @@ public class PillCaptureActivity extends AppCompatActivity {
 
     private TtsManager tts;
     private Uri selectedImageUri;
-    private Uri pendingCameraUri;
 
     /*
-     * 카메라 촬영 결과를 받는 코드
+     * 앱 안 촬영 화면(가이드 틀)에서 찍은 사진을 받는 코드. 권한 요청과 촬영 요령 안내는 그 화면이 한다
      */
-    private final ActivityResultLauncher<Uri> cameraLauncher =
+    private final ActivityResultLauncher<Integer> cameraLauncher =
             registerForActivityResult(
-                    new ActivityResultContracts.TakePicture(),
-                    success -> {
-                        if (success && pendingCameraUri != null) {
-                            showSelectedImage(pendingCameraUri);
+                    new GuidedCameraActivity.Contract(),
+                    uri -> {
+                        if (uri != null) {
+                            showSelectedImage(uri);
                             say(getString(R.string.pill_photo_ready));
                         }
                     }
@@ -91,13 +88,6 @@ public class PillCaptureActivity extends AppCompatActivity {
             String selectedUriText =
                     savedInstanceState.getString(STATE_SELECTED_URI);
 
-            String cameraUriText =
-                    savedInstanceState.getString(STATE_CAMERA_URI);
-
-            if (cameraUriText != null) {
-                pendingCameraUri = Uri.parse(cameraUriText);
-            }
-
             if (selectedUriText != null) {
                 showSelectedImage(Uri.parse(selectedUriText));
             }
@@ -106,11 +96,8 @@ public class PillCaptureActivity extends AppCompatActivity {
         // 뒤로가기
         btnBack.setOnClickListener(v -> finish());
 
-        // 카메라 실행. 화면을 보지 못하는 사용자를 위해 촬영 요령을 먼저 읽어 준다
-        btnCamera.setOnClickListener(v -> {
-            tts.speak(getString(R.string.pill_capture_voice_guide));
-            openCamera();
-        });
+        // 앱 안 카메라 실행. 촬영 화면이 가이드 틀을 보여 주고 촬영 요령을 읽어 준다
+        btnCamera.setOnClickListener(v -> cameraLauncher.launch(GuideOverlayView.MODE_PILL));
 
         // 갤러리 실행
         btnGallery.setOnClickListener(v ->
@@ -142,43 +129,6 @@ public class PillCaptureActivity extends AppCompatActivity {
     }
 
     /*
-     * 카메라 촬영용 임시 이미지 파일 생성
-     */
-    private void openCamera() {
-        try {
-            File imageDirectory = new File(
-                    getCacheDir(),
-                    "images"
-            );
-
-            if (!imageDirectory.exists()
-                    && !imageDirectory.mkdirs()) {
-
-                say(getString(R.string.camera_file_error));
-
-                return;
-            }
-
-            File imageFile = File.createTempFile(
-                    "pill_",
-                    ".jpg",
-                    imageDirectory
-            );
-
-            pendingCameraUri = FileProvider.getUriForFile(
-                    this,
-                    getPackageName() + ".fileprovider",
-                    imageFile
-            );
-
-            cameraLauncher.launch(pendingCameraUri);
-
-        } catch (IOException exception) {
-            say(getString(R.string.camera_file_error));
-        }
-    }
-
-    /*
      * 카메라 또는 갤러리에서 선택한 사진을 미리보기에 표시
      */
     private void showSelectedImage(Uri imageUri) {
@@ -204,12 +154,6 @@ public class PillCaptureActivity extends AppCompatActivity {
             );
         }
 
-        if (pendingCameraUri != null) {
-            outState.putString(
-                    STATE_CAMERA_URI,
-                    pendingCameraUri.toString()
-            );
-        }
     }
 
     /** 안내는 짧게 보여 주고 읽어 준다 */

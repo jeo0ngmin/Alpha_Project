@@ -434,4 +434,14 @@
     <string name="schedule_dose_cancel_hint">누르면 복용 완료를 취소할 수 있어요</string>
     <string name="schedule_month_today_desc">%1$s. 누르면 오늘 날짜로 돌아가요</string>
 
+    <!-- 앱 안 촬영 화면 (가이드 틀) -->
+    <string name="camera_shutter">찍기</string>
+    <string name="camera_guide_pill">알약 한 개를 네모 틀 가운데에\n글자가 있는 면이 위로 오게 놓아 주세요</string>
+    <string name="camera_guide_bag">약 봉투를 가로로 놓고 평평하게 펴서\n틀 안에 꽉 차게 맞춰 주세요</string>
+    <string name="camera_voice_pill">알약 한 개를 어두운 천 위에 놓고, 글자가 있는 면을 위로 해 주세요. 화면 가운데 네모 틀 안에 알약이 들어오게 맞추고, 아래쪽 찍기 버튼을 눌러 주세요.</string>
+    <string name="camera_voice_bag">약 봉투를 가로로 놓고 평평하게 펴 주세요. 약 이름이 적힌 면 전체가 화면의 가로로 긴 틀 안에 들어오게 맞추고, 아래쪽 찍기 버튼을 눌러 주세요.</string>
+    <string name="camera_permission_denied">카메라 권한이 필요해요. 설정에서 허용해 주세요.</string>
+    <string name="camera_start_failed">카메라를 켜지 못했어요. 갤러리에서 사진을 골라 주세요.</string>
+    <string name="camera_taking">찍었어요.</string>
+    <string name="camera_take_failed">사진을 찍지 못했어요. 다시 눌러 주세요.</string>
 </resources>

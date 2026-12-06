@@ -547,13 +547,15 @@ async function analyzePill(file) {
       return;
     }
     state.drugs = drugs;
-    state.notes = picked.map((c) => c.entpName || "");
+    // 서버 점수는 확률이 아니라 닮은 정도라서 "일치도"라고 쓴다 (앱 PillViewModel.note와 같다)
+    state.notes = picked.map((c) => [`일치도 ${Math.round((c.matchScore || 0) * 100)}%`, c.entpName].filter(Boolean).join(" · "));
     state.candidates = drugs.length > 1;
     if (drugs.length === 1) {
-      state.summary = job.ttsScript || `${drugs[0].name} 같아요. 약 설명과 주의사항을 확인해 보세요.`;
+      state.summary = job.ttsScript || `${displayName(drugs[0].name)} 같아요. 약 설명과 주의사항을 확인해 보세요.`;
       location.replace("#/detail/0");
     } else {
-      state.summary = `비슷한 약이 ${drugs.length}개 있어요. 하나씩 눌러 모양과 정보를 비교해 보세요. 확실하지 않으면 약사에게 확인해 주세요.`;
+      state.summary = `비슷한 약이 ${drugs.length}개 있어요. 하나씩 눌러 모양과 정보를 비교해 보세요. 확실하지 않으면 약사에게 확인해 주세요. `
+        + drugs.map((d, i) => `${i + 1}번, ${displayName(d.name)}, ${state.notes[i].split(" · ")[0]}.`).join(" ");
       location.replace("#/results");
     }
   } catch (e) {
@@ -646,6 +648,30 @@ function text(s) {
   return s && s.text && s.text.trim() ? s.text.trim() : "";
 }
 
+/** 서버가 짧게 줄인 글을 줬을 때의 원문 ("전체 보기"). 없으면 "" */
+function fullOf(s) {
+  return s && s.fullText && s.fullText.trim() ? s.fullText.trim() : "";
+}
+
+/**
+ * 화면용 약 이름 (앱 DrugNames.display와 같은 규칙): 괄호 속 성분명·수출명을 빼고, 단위는 mg·g·mL로,
+ * 제형과 함량 사이를 띄운다. "삼성로수바스타틴정5밀리그램(로수바스타틴칼슘)" → "삼성로수바스타틴정 5mg"
+ */
+function displayName(name) {
+  const original = (name || "").trim();
+  let s = original;
+  for (let before = ""; before !== s;) {
+    before = s;
+    s = s.replace(/\s*[([][^()[\]]*[)\]]/g, "");
+  }
+  s = s.replace(/마이크로그(램|람)/g, "μg").replace(/밀리그(램|람)/g, "mg").replace(/밀리리터/g, "mL")
+    .replace(/([\d.])\s*그(램|람)/g, "$1g").replace(/([\d.])\s*mg/gi, "$1mg").replace(/([\d.])\s*ml\b/gi, "$1mL")
+    .replace(/(\d)\s+(mg|g|μg|mL|IU|%)/g, "$1$2")
+    .replace(/([가-힣])(?=[\d.,/]+(mg|g|μg|mL|IU|%))/g, "$1 ")
+    .replace(/\s+/g, " ").trim();
+  return s || original;
+}
+
 /** 서버 결과 → 화면용 약. 이름·용법은 봉투(있으면), 설명·주의사항은 서버의 공공데이터 sections */
 function toDrug({ name, entpName, etcOtc, dosage, bagCautions = [], needsReview = false, sections = [] }) {
   const caution = section(sections, "CAUTION");
@@ -660,11 +686,13 @@ function toDrug({ name, entpName, etcOtc, dosage, bagCautions = [], needsReview 
     etcOtc: etcOtc || "",
     needsReview,
     description: text(section(sections, "DESCRIPTION")) || NO_OFFICIAL_INFO,
+    descriptionFull: fullOf(section(sections, "DESCRIPTION")),
     dosage: (dosage && dosage.trim()) || text(section(sections, "USE_METHOD")),
     storage: text(section(sections, "STORAGE")),
     warning,
     warningFull: full,
     ingredient: text(section(sections, "INGREDIENT")),
+    ingredientFull: fullOf(section(sections, "INGREDIENT")),
     extra,
   };
 }
@@ -681,7 +709,7 @@ function resultsScreen() {
     return h("button", { class: "card-btn", onclick: () => go("/detail/" + i) },
       h("span", { class: "circle" }, icon("pill")),
       h("span", { class: "grow" },
-        h("span", { class: "title" }, drug.name, drug.needsReview ? h("span", { class: "badge" }, "확인 필요") : null),
+        h("span", { class: "title" }, displayName(drug.name), drug.needsReview ? h("span", { class: "badge" }, "확인 필요") : null),
         info ? h("span", { class: "desc" }, info) : null),
       icon("chevron", "chev"));
   });
@@ -709,19 +737,19 @@ function detailScreen(index) {
     return;
   }
   const cards = [
-    ["약 성분", "주요 성분을 확인해요", drug.ingredient],
-    ["약 설명", "효능과 특징을 확인해요", drug.description],
-    ["복용방법", "복용 시간과 용량을 확인해요", drug.dosage],
-    ["보관방법", "올바른 보관 방법을 확인해요", drug.storage],
-  ].map(([title, desc, body]) => infoCard(title, desc, () => showText(title, body)));
+    ["약 성분", "주요 성분을 확인해요", drug.ingredient, drug.ingredientFull],
+    ["약 설명", "효능과 특징을 확인해요", drug.description, drug.descriptionFull],
+    ["복용방법", "복용 시간과 용량을 확인해요", drug.dosage, ""],
+    ["보관방법", "올바른 보관 방법을 확인해요", drug.storage, ""],
+  ].map(([title, desc, body, full]) => infoCard(title, desc, () => showText(title, body, full)));
   for (const e of drug.extra) {
     cards.push(infoCard(e.title, "공공데이터의 내용이에요", () => showText(e.title, e.body)));
   }
   render(
-    header(drug.name),
+    header(displayName(drug.name)),
     h("div", { class: "card drug-head" },
       h("span", { class: "circle" }, icon("pill")),
-      h("h2", {}, drug.name),
+      h("h2", {}, displayName(drug.name)),
       h("p", {}, [drug.entpName, drug.etcOtc].filter(Boolean).join(" · ") || "의약품 상세 정보")),
     h("h2", { class: "section-title" }, "약 정보"),
     ...cards,
@@ -731,14 +759,14 @@ function detailScreen(index) {
       h("span", { class: "grow" }, h("span", { class: "title" }, "주의사항"), h("span", { class: "desc" }, "복용 전 꼭 확인해 주세요")),
       icon("chevron", "chev")),
     loginRequired ? h("button", { class: "btn primary", onclick: () => {
-      state.reminderPrefill = { drugName: drug.name };
+      state.reminderPrefill = { drugName: displayName(drug.name) };
       go("/reminder/new");
     } }, "복용 알림 만들기") : null);
   if (state.drugs.length === 1 && state.summary && !state.candidates) {
     speak(state.summary);
     state.summary = "";
   } else {
-    speak(drug.name + ". 카드를 누르면 내용을 읽어 드려요.");
+    speak(displayName(drug.name) + ". 카드를 누르면 내용을 읽어 드려요.");
   }
 }
 
@@ -759,9 +787,12 @@ function showWarning(drug) {
     { label: "전체 보기", action: () => showText("주의사항 전체", drug.warningFull) });
 }
 
-function showText(title, body) {
+/** full: 짧게 줄인 글의 원문. 있으면 "전체 보기"로 연다 */
+function showText(title, body, full = "") {
   const content = body && body.trim() && body !== NO_OFFICIAL_INFO ? body.trim() : MSG_EMPTY;
-  openDialog(title, content, title + "입니다. " + spokenPart(content));
+  const spoken = title + "입니다. " + spokenPart(content.replace(/• /g, "").replace(/\n/g, ", "));
+  openDialog(title, content, spoken,
+    full ? { label: "전체 보기", action: () => showText(title + " 전체", full) } : null);
 }
 
 function openDialog(title, body, spoken, extra = null) {

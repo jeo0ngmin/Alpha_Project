@@ -1,7 +1,5 @@
 package com.medimate;
 
-import android.Manifest;
-import android.content.pm.PackageManager;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.net.Uri;
@@ -16,8 +14,6 @@ import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.PickVisualMediaRequest;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.appcompat.app.AppCompatActivity;
-import androidx.core.content.ContextCompat;
-import androidx.core.content.FileProvider;
 
 import com.medimate.net.LocalNetworkPermission;
 import com.medimate.pill.ImageCompressor;
@@ -25,6 +21,8 @@ import com.medimate.tts.TtsManager;
 import com.medimate.ui.EdgeToEdgeHelper;
 import com.medimate.ui.LargeText;
 import com.medimate.ui.Notice;
+import com.medimate.ui.camera.GuideOverlayView;
+import com.medimate.ui.camera.GuidedCameraActivity;
 
 import java.io.File;
 import java.io.FileOutputStream;
@@ -39,7 +37,6 @@ import java.util.concurrent.Executors;
 public class BagCaptureActivity extends AppCompatActivity {
 
     private static final String TAG = "BagCaptureActivity";
-    private static final String MSG_CAMERA_DENIED = "카메라 권한이 필요해요. 설정에서 허용해 주세요.";
     private static final String MSG_LOAD_FAILED = "사진을 불러오지 못했어요. 다시 시도해 주세요.";
     private static final String MSG_PHOTO_READY = "사진을 넣었어요. 아래의 약 정보 분석 시작 버튼을 눌러 주세요.";
 
@@ -57,8 +54,7 @@ public class BagCaptureActivity extends AppCompatActivity {
     /** 서버로 보낼 사진(긴 변 1600px JPEG). 사진을 고르기 전에는 null */
     private byte[] jpeg;
 
-    private ActivityResultLauncher<String> requestCamera;
-    private ActivityResultLauncher<Uri> takePicture;
+    private ActivityResultLauncher<Integer> takePicture;
     private ActivityResultLauncher<PickVisualMediaRequest> pickImage;
 
     @Override
@@ -81,16 +77,10 @@ public class BagCaptureActivity extends AppCompatActivity {
 
         tts = new TtsManager(this);
 
-        requestCamera = registerForActivityResult(new ActivityResultContracts.RequestPermission(), granted -> {
-            if (granted) {
-                takePicture.launch(photoUri());
-            } else {
-                sayError(MSG_CAMERA_DENIED);
-            }
-        });
-        takePicture = registerForActivityResult(new ActivityResultContracts.TakePicture(), saved -> {
-            if (saved) {
-                load(photoUri());
+        // 앱 안 촬영 화면(가이드 틀). 권한 요청과 촬영 요령 안내는 그 화면이 한다
+        takePicture = registerForActivityResult(new GuidedCameraActivity.Contract(), uri -> {
+            if (uri != null) {
+                load(uri);
             }
         });
         pickImage = registerForActivityResult(new ActivityResultContracts.PickVisualMedia(), uri -> {
@@ -100,15 +90,7 @@ public class BagCaptureActivity extends AppCompatActivity {
         });
 
         findViewById(R.id.btn_back).setOnClickListener(v -> finish());
-        buttonCamera.setOnClickListener(v -> {
-            tts.speak(getString(R.string.medicine_bag_voice_guide));
-            if (ContextCompat.checkSelfPermission(this, Manifest.permission.CAMERA)
-                    == PackageManager.PERMISSION_GRANTED) {
-                takePicture.launch(photoUri());
-            } else {
-                requestCamera.launch(Manifest.permission.CAMERA);
-            }
-        });
+        buttonCamera.setOnClickListener(v -> takePicture.launch(GuideOverlayView.MODE_BAG));
         buttonGallery.setOnClickListener(v -> pickImage.launch(new PickVisualMediaRequest.Builder()
                 .setMediaType(ActivityResultContracts.PickVisualMedia.ImageOnly.INSTANCE)
                 .build()));
@@ -148,14 +130,6 @@ public class BagCaptureActivity extends AppCompatActivity {
     }
 
     // 사진은 앱 캐시에만 둔다 (약봉투에 환자 정보가 있으므로 갤러리에 남기지 않는다)
-    private Uri photoUri() {
-        File dir = new File(getCacheDir(), "images");
-        //noinspection ResultOfMethodCallIgnored
-        dir.mkdirs();
-        return FileProvider.getUriForFile(this, BuildConfig.APPLICATION_ID + ".fileprovider",
-                new File(dir, "bag.jpg"));
-    }
-
     private void load(Uri uri) {
         decoder.execute(() -> {
             byte[] bytes;

@@ -135,6 +135,12 @@
         <!-- 알약 분석 -->
         <!-- ========================= -->
 
+        <!-- 앱 안 촬영 화면: 미리보기 위에 가이드 틀을 그린다. 세로로 고정해 틀 모양이 바뀌지 않게 한다 -->
+        <activity
+            android:name=".ui.camera.GuidedCameraActivity"
+            android:exported="false"
+            android:screenOrientation="portrait" />
+
         <activity
             android:name=".PillCaptureActivity"
             android:exported="false"

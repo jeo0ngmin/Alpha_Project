@@ -18,6 +18,7 @@ import com.medimate.tts.TtsManager;
 import com.medimate.ui.EdgeToEdgeHelper;
 import com.medimate.ui.PillPhoto;
 import com.medimate.ui.Notice;
+import com.medimate.ui.drug.DrugNames;
 
 /**
  * [JE 화면] 약 상세 정보. 카드(약 설명·복용방법·보관방법·주의사항)를 누르면 내용을 보여 주고 읽어 준다.
@@ -66,8 +67,10 @@ public class MedicineDetailActivity extends AppCompatActivity {
             finish();
             return;
         }
-        tvTitle.setText(drug.getName());
-        tvMedicineName.setText(drug.getName());
+        // 화면에는 같은 모양으로 맞춘 이름 ("로수젯정 10/5mg"). 저장에는 원래 이름을 쓴다
+        String shownName = DrugNames.display(drug.getName());
+        tvTitle.setText(shownName);
+        tvMedicineName.setText(shownName);
         // 알약 분석에서 온 약이면 대표 카드의 아이콘 자리에 식약처 약 사진을 보여 준다 (없으면 아이콘 그대로)
         PillPhoto.into(findViewById(R.id.img_capsule), drug.getImageUrl());
         String announce = getIntent().getStringExtra(EXTRA_ANNOUNCE);
@@ -75,8 +78,10 @@ public class MedicineDetailActivity extends AppCompatActivity {
             tts.speak(announce);
         }
 
-        findViewById(R.id.card_ingredient).setOnClickListener(v -> show("약 성분", drug.getIngredient()));
-        findViewById(R.id.card_description).setOnClickListener(v -> show("약 설명", drug.getDescription()));
+        findViewById(R.id.card_ingredient).setOnClickListener(
+                v -> show("약 성분", drug.getIngredient(), drug.getIngredientFull()));
+        findViewById(R.id.card_description).setOnClickListener(
+                v -> show("약 설명", drug.getDescription(), drug.getDescriptionFull()));
         findViewById(R.id.card_dosage).setOnClickListener(v -> show("복용방법", drug.getDosage()));
         findViewById(R.id.card_storage).setOnClickListener(v -> show("보관방법", drug.getStorage()));
         findViewById(R.id.card_warning).setOnClickListener(v -> showWarning(drug));
@@ -107,7 +112,7 @@ public class MedicineDetailActivity extends AppCompatActivity {
                 MyDrugRepository.SOURCE_OCR, new MyDrugRepository.Callback<Void>() {
                     @Override
                     public void onSuccess(Void value) {
-                        say(String.format(MSG_SAVED, drug.getName()));
+                        say(String.format(MSG_SAVED, DrugNames.display(drug.getName())));
                         button.setVisibility(View.GONE);
                     }
 
@@ -141,13 +146,26 @@ public class MedicineDetailActivity extends AppCompatActivity {
     }
 
     private void show(String title, String text) {
+        show(title, text, "");
+    }
+
+    /** full: 서버가 짧은 목록으로 줄인 글의 원문. 있으면 "전체 보기"로 연다 */
+    private void show(String title, String text, String full) {
         String body = text == null || text.trim().isEmpty() ? MSG_EMPTY : text.trim();
-        tts.speak(title + "입니다. " + spokenPart(body));
-        new MaterialAlertDialogBuilder(this)
+        tts.speak(title + "입니다. " + spokenPart(spokenList(body)));
+        MaterialAlertDialogBuilder dialog = new MaterialAlertDialogBuilder(this)
                 .setTitle(title)
                 .setMessage(body)
-                .setPositiveButton("닫기", null)
-                .show();
+                .setPositiveButton("닫기", null);
+        if (full != null && !full.trim().isEmpty()) {
+            dialog.setNeutralButton("전체 보기", (d, w) -> show(title + " 전체", full));
+        }
+        dialog.show();
+    }
+
+    /** "• 두통" "• 치통" 같은 목록은 글머리표를 빼고 쉼표로 이어 읽는다 */
+    static String spokenList(String body) {
+        return body.replace("• ", "").replaceAll("\\s*\\n\\s*", ", ");
     }
 
     /**

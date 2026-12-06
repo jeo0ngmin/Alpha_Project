@@ -247,7 +247,8 @@ public class DrugInfoService {
             default -> NO_INFO;
         };
         List<Section> out = new ArrayList<>();
-        out.add(section("DESCRIPTION", "약 설명", i == null ? null : i.efficacy(), missing));
+        out.add(brief(section("DESCRIPTION", "약 설명", i == null ? null : i.efficacy(), missing),
+                i == null ? null : BriefText.efficacy(i.efficacy())));
         out.add(caution(lookup, missing));
         out.add(section("USE_METHOD", "복용방법", i == null ? null : i.useMethod(), missing));
         out.add(section("STORAGE", "보관방법", i == null ? null : i.depositMethod(), missing));
@@ -257,8 +258,21 @@ public class DrugInfoService {
         if (i != null && i.sideEffect() != null) {
             out.add(section("SIDE_EFFECT", "부작용", i.sideEffect(), missing));
         }
-        out.add(section("INGREDIENT", "약 성분", i == null ? null : i.ingredients(), missing));
+        out.add(brief(section("INGREDIENT", "약 성분", i == null ? null : i.ingredients(), missing),
+                i == null ? null : BriefText.ingredients(i.ingredients())));
         return out;
+    }
+
+    /**
+     * 짧게 줄인 글이 있으면 화면·낭독에는 그것을 쓰고, 원문은 fullText("전체 보기")로 함께 준다.
+     * 줄인 글은 원문 낱말만 골라 쓴다 (BriefText).
+     */
+    private static Section brief(Section full, String brief) {
+        if (brief == null || full.text() == null) {
+            return full;
+        }
+        return new Section(full.key(), full.title(), brief,
+                full.title() + "입니다. " + SpeechFormatter.normalize(BriefText.spoken(brief)), full.text());
     }
 
     /**

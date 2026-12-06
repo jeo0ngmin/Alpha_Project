@@ -9,12 +9,42 @@
 
 | | 기능 | 설계 |
 |---|---|---|
-| A | **약 인식** — 촬영 → OCR → GPT 정리 → 식약처 공공데이터 → 낭독 | 4 ~ 6장 |
+| A | **약 인식** — 두 가지 | |
+| A-1 | **약봉투 인식** — 약봉투를 찍으면 약 이름·복용법을 읽고, 식약처 정보와 함께 읽어 줌 | 4 ~ 6장 |
+| A-2 | **알약 식별** — 알약 한 개를 찍으면 각인·모양·색으로 비슷한 약 후보를 일치도와 함께 보여 줌 | 5-3장, 15장, `pill-classifier/` |
 | B | **로그인** — 전화번호, 구글, 카카오 | 7장 |
 | C | **맞춤형 영양제 추천** | 8장 |
 | D | **DB 연동** — Firebase Firestore | 9장 |
 
 **개발 방식: 큰 틀 먼저.** 세부 기능을 하나씩 완성하지 않고, A → B → C → D 순서로 **각 기능이 처음부터 끝까지 한 번 돌아가는 뼈대**를 먼저 만든 뒤, 2차로 세부를 다듬습니다. 순서와 범위는 10장이 기준입니다.
+
+### 화면 예시
+
+에뮬레이터에서 배포 서버로 실제로 돌린 화면입니다 (2026-12-06). 알약은 팀이 폰으로 찍은 사진, 약봉투는 이름·약국이 가짜인 합성 사진입니다.
+
+**알약 식별 (A-2)** — 촬영 화면 → 가이드 틀 → 후보와 일치도 → 약 상세
+
+<table>
+<tr>
+<td align="center"><img src="docs/screenshots/02_pill_capture.png" width="180" alt="알약 사진 등록 화면"><br>알약 사진 등록</td>
+<td align="center"><img src="docs/screenshots/03_pill_guide.png" width="180" alt="알약 촬영 가이드 틀"><br>가운데 네모 틀에 맞춰 촬영</td>
+<td align="center"><img src="docs/screenshots/04_pill_candidates.png" width="180" alt="알약 후보 목록과 일치도"><br>후보마다 일치도 표시</td>
+<td align="center"><img src="docs/screenshots/05_pill_detail.png" width="180" alt="약 상세 화면"><br>약 상세 (이름 통일)</td>
+</tr>
+</table>
+
+**약봉투 인식 (A-1)** — 촬영 화면 → 가이드 틀 → 인식된 약과 복용법
+
+<table>
+<tr>
+<td align="center"><img src="docs/screenshots/06_bag_capture.png" width="180" alt="약봉투 사진 등록 화면"><br>약봉투 사진 등록</td>
+<td align="center"><img src="docs/screenshots/07_bag_guide.png" width="180" alt="약봉투 촬영 가이드 틀"><br>가로 틀에 맞춰 촬영</td>
+<td align="center"><img src="docs/screenshots/08_bag_result.png" width="180" alt="약봉투 분석 결과"><br>약 이름·복용법·식약처 사진</td>
+<td align="center"><img src="docs/screenshots/01_home.png" width="180" alt="홈 화면"><br>홈 (약봉투·알약 분석, 복약 알림)</td>
+</tr>
+</table>
+
+가이드 화면의 배경은 에뮬레이터의 가상 카메라 장면입니다. 실제 폰에서는 카메라 화면 위에 같은 틀이 겹쳐 보입니다.
 
 ---
 
@@ -39,7 +69,7 @@
 [약 목록 → 상세 → TTS 낭독]           DrugListActivity / DrugDetailActivity
 ```
 
-알약 식별(사진 → 모양·색·각인 매칭)은 **낱알식별 데이터를 로컬 DB에 캐시**해 두고 앱 안에서 매칭합니다. 외부 API를 매번 부르지 않습니다.
+알약 식별(사진 → 모양·색·각인 매칭)은 `pill-classifier` 추론 서버가 합니다. 낱알식별 데이터를 서버에 미리 받아 두고 매칭하므로 외부 API를 매번 부르지 않습니다. 후보 옆 일치도 표시와 촬영 가이드는 15장을 보세요.
 
 ---
 
@@ -189,6 +219,7 @@ android {
 | 로컬 DB (캐시) | `androidx.room:room-runtime` + `annotationProcessor` `androidx.room:room-compiler` |
 | 자르기 | `com.github.yalantis:ucrop` (이전 버전에서 사용) |
 | OCR | `com.google.mlkit:text-recognition-korean` |
+| 앱 안 촬영 화면 (가이드 틀, 15-3) | `androidx.camera:camera-camera2`, `camera-lifecycle`, `camera-view` |
 | Claude (영양제 챗봇) | `com.anthropic:anthropic-java` (공식 Java SDK) |
 | 로그인·DB (B, D 단계에서 추가) | `firebase-bom`, `firebase-auth`, `firebase-firestore`, `androidx.credentials`, `googleid`, `com.kakao.sdk:v2-user` |
 
@@ -200,7 +231,7 @@ android {
 <uses-feature android:name="android.hardware.camera" android:required="false" />
 ```
 
-카메라 권한은 런타임에 요청합니다. 거부되면 토스트만 띄우지 말고 **TTS로 "카메라 권한이 필요해요. 설정에서 허용해 주세요."** 를 읽어 줍니다.
+카메라 권한은 런타임에 요청합니다. 지금은 앱 안 촬영 화면(`ui/camera/GuidedCameraActivity`)이 직접 요청합니다. 거부되면 토스트만 띄우지 말고 **TTS로 "카메라 권한이 필요해요. 설정에서 허용해 주세요."** 를 읽어 줍니다.
 
 ---
 
@@ -1138,3 +1169,67 @@ users/{uid}
 - (보류) 네이버 클라우드 CLOVA OCR API 가이드: https://api.ncloud-docs.com/docs/ai-application-service-ocr
 - ML Kit Text Recognition v2 (현재 OCR): https://developers.google.com/ml-kit/vision/text-recognition/v2/android
 - 이전 버전 코드: `D:\Users\Medimate\Medimate` (참고용, 2장)
+
+---
+
+## 15. 시연 피드백 반영 (2026-12)
+
+2026-12-02 시연 뒤 받은 피드백을 반영한 내용입니다. 앱(Android)과 웹 앱(`backend/src/main/resources/static/app`)에 똑같이 적용했습니다.
+
+### 15-1. 알약 후보 옆에 일치도 표시
+
+- 후보 목록의 각 줄에 **"일치도 83% · 한미약품(주)"** 처럼 점수와 제조사를 보여 줍니다 (`PillViewModel.note`).
+- 후보를 읽어 줄 때도 "1번, 로수젯정 10/5mg, 일치도 83%." 처럼 점수를 함께 읽습니다 (`OcrResultActivity`).
+- 점수는 서버의 `matchScore`(0~1)를 백분율로 바꾼 값입니다 (`PillCandidate.matchPercent`).
+- **"정확도"가 아니라 "일치도"라고 씁니다.** `matchScore`는 사진과 약 정보가 얼마나 비슷한지를 나타내는 점수이지 맞을 확률이 아닙니다. 83%라고 해서 83% 확률로 맞는다는 뜻이 아닙니다.
+- 확신하는 결과가 하나뿐이면 후보 목록 없이 바로 약 상세로 가므로, 이때는 일치도가 보이지 않습니다.
+
+### 15-2. 약 이름 통일, 효능·성분을 짧게
+
+**약 이름** — `ui/drug/DrugNames.display` (웹은 `displayName`)
+
+| 원래 이름 (식약처) | 화면 이름 |
+|---|---|
+| 삼성로수바스타틴정5밀리그램(로수바스타틴칼슘) | 삼성로수바스타틴정 5mg |
+| 로수젯정10/5밀리그램 | 로수젯정 10/5mg |
+
+- 괄호(안쪽 괄호 포함)를 뺍니다.
+- 밀리그램·밀리그람 → mg, 마이크로그램 → μg, 밀리리터 → mL, 그램 → g으로 바꿉니다.
+- 이름과 용량 사이를 한 칸 띄웁니다.
+- 화면에 보일 때만 바꾸고, **내 약에 저장할 때는 식약처 원래 이름을 그대로** 저장합니다 (다시 조회할 때 필요).
+
+**효능·성분** — 서버 `drug/BriefText`. 원문에서 단어를 고르기만 하고 새 내용을 만들지 않습니다 (5-5).
+
+| | 원문 | 짧게 |
+|---|---|---|
+| 효능 (e약은요) | 이 약은 고콜레스테롤혈증, 복합형 고지혈증에 사용합니다. | • 고콜레스테롤혈증<br>• 복합형 고지혈증 |
+| 성분 (허가정보) | 총량 줄 + "로수바스타틴칼슘 … 로수바스타틴으로서 5밀리그램" | • 로수바스타틴 5mg<br>• 에제티미브 10mg |
+
+- 효능: e약은요의 "이 약은 A, B에 사용합니다." 문장을 항목으로 나눕니다. 허가정보는 번호 붙은 제목만 남기고 뒤의 설명(": …")을 뺍니다.
+- 성분: 총량 줄을 빼고, 중복을 없애고, "X으로서 5mg"는 "X 5mg"으로 씁니다.
+- 한 항목은 40자에서 자르고 "…"를 붙입니다 (괄호 안에서는 자르지 않음).
+- 짧게 만들 수 없으면 원문을 그대로 보여 줍니다.
+- 약 상세의 효능·성분 창에 **"전체 보기"** 버튼이 있어 원문(`fullText`)을 볼 수 있습니다. 낭독은 짧은 목록을 쉼표로 이어 읽습니다.
+
+### 15-3. 알약·약봉투 촬영 가이드 (앱 안 카메라)
+
+"카메라" 버튼을 누르면 기본 카메라 앱 대신 앱 안 촬영 화면(`ui/camera/GuidedCameraActivity`, CameraX)이 열립니다. 갤러리 선택은 그대로입니다.
+
+| | 알약 | 약봉투 |
+|---|---|---|
+| 가이드 틀 | 가운데 둥근 정사각형 + 가운데 십자 표시 | 화면 폭을 거의 채우는 가로 직사각형 (가로:세로 1.4:1) |
+| 화면 글 | 알약 한 개를 네모 틀 가운데에 글자가 있는 면이 위로 오게 놓아 주세요 | 약 봉투를 가로로 놓고 평평하게 펴서 틀 안에 꽉 차게 맞춰 주세요 |
+
+- 약봉투는 보통 가로가 길어서 틀도 가로로 둡니다. 휴대폰은 세로로 든 채 찍습니다 (휴대폰을 돌려 잡지 않아도 되게).
+- 틀 바깥은 어둡게 칠해 어디에 맞춰야 하는지 보이게 합니다 (`GuideOverlayView`).
+- 화면을 열면 촬영 요령을 **음성으로 읽어 줍니다**. "찍기" 버튼은 220×72dp로 크게 두었습니다.
+- 권한 거부, 카메라 시작 실패, 촬영 실패도 음성으로 알립니다.
+- 사진은 **자르지 않습니다.** 서버가 사진 안에서 알약·봉투를 찾습니다. 찍은 사진은 앱 캐시(`cache/images/`)에만 저장합니다.
+
+### 15-4. 시연에서 각인을 읽고도 못 찾은 문제
+
+- 증상: 노란 타원형 "R5" 알약(로수젯정10/5)의 각인을 OCR이 정확히 읽었는데 후보 17위로 밀렸습니다.
+- 원인: 폰 사진은 학습 사진(AI Hub)과 달라 임베딩 점수가 낮게 나왔고, 모양 점수 비중이 4.5%뿐이라 각인만 같은 둥근 "R5" 약들이 1~5위를 차지했습니다.
+- 수정 (`pill-classifier/pillid/pipeline.py`): 각인을 확실히 읽었을 때(확신도 0.8 이상, 2글자 이상) **각인·모양·색이 함께 맞는 약에 0.1점을 더합니다** (`AGREE_BONUS`).
+- 결과: 시연 사진은 17위에서 1위로 올라왔습니다. AI Hub 실제 사진 276쌍에서는 1위 정답 273건, 확신 오답 0건으로 수정 전과 같았습니다.
+

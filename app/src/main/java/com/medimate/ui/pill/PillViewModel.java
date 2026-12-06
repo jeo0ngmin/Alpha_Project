@@ -144,11 +144,21 @@ public class PillViewModel extends ViewModel {
             ArrayList<String> notes = new ArrayList<>();
             for (PillCandidate c : candidates) {
                 drugs.add(loadDrug(c));
-                notes.add(c.entpName == null ? "" : c.entpName);
+                notes.add(note(c));
             }
             Result done = new Result(drugs, notes, job.ttsScript);
             scheduler.schedule(() -> result.setValue(done), 0);
         });
+    }
+
+    /**
+     * 후보 옆에 적을 한 줄: "일치도 83% · 한미약품(주)".
+     * 서버 점수는 확률이 아니라 사진과 약이 닮은 정도라서 "정확도"가 아니라 "일치도"라고 쓴다.
+     */
+    static String note(PillCandidate c) {
+        String entp = c.entpName == null ? "" : c.entpName.trim();
+        String score = "일치도 " + c.matchPercent() + "%";
+        return entp.isEmpty() ? score : score + " · " + entp;
     }
 
     /** 확신하면 1위만, 아니면 위에서부터 MAX_CANDIDATES개 */
