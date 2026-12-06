@@ -29,6 +29,11 @@ class BriefTextTest {
         // 번호 없이 쉼표로 나열된 한 문단
         assertThat(BriefText.efficacy("류마티스관절염, 골관절염, 강직성척추염"))
                 .isEqualTo("• 류마티스관절염\n• 골관절염\n• 강직성척추염");
+        // 함량 줄 하나 + 쉼표 나열 (토렘정5밀리그람, 2026-12-06 에뮬레이터에서 확인)
+        assertThat(BriefText.efficacy("* 5 mg\n경증 내지 중등도 본태고혈압, 부종(울혈심부전, 간경변, 신질환)"))
+                .isEqualTo("• 경증 내지 중등도 본태고혈압\n• 부종(울혈심부전, 간경변, 신질환)");
+        // 함량마다 효능이 다르면 합치지 않는다
+        assertThat(BriefText.efficacy("* 5 mg\n본태고혈압, 부종\n* 10 mg\n부종, 신질환")).isNull();
         // 줄일 수 없는 글은 그대로 (null)
         assertThat(BriefText.efficacy("원발성 고콜레스테롤혈증\n이 약은 식이요법의 보조제로 사용한다.")).isNull();
         assertThat(BriefText.efficacy(null)).isNull();

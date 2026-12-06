@@ -20,6 +20,10 @@ public final class BriefText {
     /** e약은요: "이 약은 A, B, C에 사용합니다." */
     private static final Pattern EASY_SENTENCE =
             Pattern.compile("^(?:이 약은\\s*)?(.+?)(?:에|에서)\\s*(?:사용|쓰)(?:합니다|입니다|한다)\\.?$", Pattern.DOTALL);
+    /** 허가정보 효능 앞의 함량 줄: "* 5 mg", "10밀리그램 :" */
+    private static final Pattern DOSE_HEADER = Pattern.compile(
+            "^\\*?\\s*[\\d.,/]+\\s*(?:mg|㎎|g|μg|mcg|ml|mL|밀리그램|밀리그람|그램|마이크로그램)\\s*:?$",
+            Pattern.CASE_INSENSITIVE);
     /** 허가정보 항목 제목: "1. 고지혈증 : 설명…" */
     private static final Pattern NUMBERED = Pattern.compile("^\\s*(?:\\d+[.)]|[○●□■◦ㆍ·-])\\s*(.+)$");
     /** 허가정보 성분 줄: "로수바스타틴칼슘 5.2 밀리그램 (로수바스타틴으로서 5mg)" */
@@ -120,8 +124,21 @@ public final class BriefText {
                 out.add(colon > 0 ? title.substring(0, colon) : title);
             }
         }
-        if (out.isEmpty() && lines.length == 1 && !text.trim().endsWith("다.") && !text.trim().endsWith("다")) {
-            out.addAll(splitTopLevel(text));
+        // 허가정보는 "* 5 mg" 같은 함량 줄 다음에 효능을 쓰기도 한다. 함량 줄이 하나면 빼고 본다.
+        // 함량 줄이 여럿이면 함량마다 효능이 달라 합치지 않는다 (원문 그대로)
+        List<String> body = new ArrayList<>();
+        int doseHeaders = 0;
+        for (String line : lines) {
+            String l = line.trim();
+            if (DOSE_HEADER.matcher(l).matches()) {
+                doseHeaders++;
+            } else if (!l.isEmpty()) {
+                body.add(l);
+            }
+        }
+        String one = body.size() == 1 ? body.get(0) : null;
+        if (out.isEmpty() && doseHeaders <= 1 && one != null && !one.endsWith("다.") && !one.endsWith("다")) {
+            out.addAll(splitTopLevel(one));
             if (out.size() < 2) {
                 out.clear();
             }
