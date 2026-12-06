@@ -17,7 +17,7 @@ import com.google.firebase.auth.PhoneAuthProvider;
 import java.util.concurrent.TimeUnit;
 
 /**
- * 전화번호 인증 → Firebase 로그인 (README 7-4).
+ * 전화번호 인증 → Firebase 로그인 (설계문서 7-4).
  * 개발 중에는 Firebase 콘솔에 등록한 테스트용 번호를 쓴다 (문자가 오지 않고 등록한 인증번호로 통과).
  */
 public class PhoneAuthHelper {
@@ -96,7 +96,7 @@ public class PhoneAuthHelper {
 
                     @Override
                     public void onVerificationCompleted(@NonNull PhoneAuthCredential credential) {
-                        // 같은 기기로 문자가 와서 자동 확인된 경우. 입력 없이 넘어간다 (README 7-4)
+                        // 같은 기기로 문자가 와서 자동 확인된 경우. 입력 없이 넘어간다 (설계문서 7-4)
                         signIn(credential, callback);
                     }
 

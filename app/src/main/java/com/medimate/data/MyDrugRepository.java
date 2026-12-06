@@ -3,9 +3,9 @@ package com.medimate.data;
 import java.util.List;
 
 /**
- * 내 약 저장소 (README 9-2, 9-4, 10-2 D2). 화면은 Firestore 대신 이 인터페이스만 참조한다.
+ * 내 약 저장소 (설계문서 9-2, 9-4, 10-2 D2). 화면은 Firestore 대신 이 인터페이스만 참조한다.
  * 약 효능·주의사항 본문은 저장하지 않는다. 이름·용법·보관법과 품목기준코드(itemSeq)만 둔다.
- * (복약 일정은 data/medication/MedicationRepository가 따로 맡는다, README 9-6)
+ * (복약 일정은 data/medication/MedicationRepository가 따로 맡는다, 설계문서 9-6)
  */
 public interface MyDrugRepository {
 
@@ -37,7 +37,7 @@ public interface MyDrugRepository {
         void onError(String message);
     }
 
-    /** Firebase 로그인 사용자만 쓸 수 있다 (카카오는 아직 안 됨, README 7-5) */
+    /** Firebase 로그인 사용자만 쓸 수 있다 (카카오는 아직 안 됨, 설계문서 7-5) */
     boolean isAvailable();
 
     /** 같은 약(itemSeq, 없으면 이름)이 이미 있으면 새로 만들지 않고 용법·보관법만 갱신한다 */

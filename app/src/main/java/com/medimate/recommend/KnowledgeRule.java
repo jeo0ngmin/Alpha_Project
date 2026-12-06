@@ -6,7 +6,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * 시작 자료(supplement_chatbot_starter_v1)의 근거 규칙 한 줄 (README 8-8).
+ * 시작 자료(supplement_chatbot_starter_v1)의 근거 규칙 한 줄 (설계문서 8-8).
  * 상호작용·질환 주의·응급 분류를 담는다. 모두 전문가 검토 전이라 디버그 빌드에서만 쓴다.
  */
 public class KnowledgeRule {

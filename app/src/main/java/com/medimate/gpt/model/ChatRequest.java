@@ -5,7 +5,7 @@ import com.google.gson.annotations.SerializedName;
 import java.util.Arrays;
 import java.util.List;
 
-/** OpenAI chat completions 요청. JSON 모드, temperature 0 (README 5-5). */
+/** OpenAI chat completions 요청. JSON 모드, temperature 0 (설계문서 5-5). */
 public class ChatRequest {
 
     private final String model;

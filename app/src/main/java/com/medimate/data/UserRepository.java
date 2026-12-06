@@ -3,7 +3,7 @@ package com.medimate.data;
 import androidx.annotation.Nullable;
 
 /**
- * 사용자 프로필 저장소 (README 9-4). 화면은 Firestore 대신 이 인터페이스만 참조한다.
+ * 사용자 프로필 저장소 (설계문서 9-4). 화면은 Firestore 대신 이 인터페이스만 참조한다.
  * Firebase 타입에 묶이지 않게 uid·이름·로그인 방식만 받는다. 나중에 다른 서버로 바꿀 때 구현만 교체한다.
  */
 public interface UserRepository {
@@ -36,6 +36,6 @@ public interface UserRepository {
         void onError(String message);
     }
 
-    /** 탈퇴: users/{uid} 아래 데이터를 모두 지운다 (README 9-5). 서버에서 직접 지우므로 인터넷이 필요하다 */
+    /** 탈퇴: users/{uid} 아래 데이터를 모두 지운다 (설계문서 9-5). 서버에서 직접 지우므로 인터넷이 필요하다 */
     void deleteAllData(String uid, DeleteCallback callback);
 }

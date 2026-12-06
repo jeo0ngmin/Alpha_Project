@@ -23,7 +23,7 @@ import com.medimate.data.UserRepository;
 import java.util.concurrent.TimeUnit;
 
 /**
- * 로그인 상태의 단일 창구 (README 7-1). 화면은 로그인 방식을 몰라도 되도록 이 클래스만 참조한다.
+ * 로그인 상태의 단일 창구 (설계문서 7-1). 화면은 로그인 방식을 몰라도 되도록 이 클래스만 참조한다.
  * 구글·전화번호 Helper가 만든 Firebase 자격 증명을 받아 로그인한다.
  */
 public class AuthRepository {
@@ -114,8 +114,8 @@ public class AuthRepository {
     }
 
     /**
-     * 탈퇴: Firebase 계정 삭제 (README 7-6). 데이터는 먼저 UserRepository.deleteAllData로 지운다.
-     * 삭제되면 로그아웃 상태가 되어 기기 안 복약 데이터·알림은 MedicationRepository가 지운다 (README 9-6).
+     * 탈퇴: Firebase 계정 삭제 (설계문서 7-6). 데이터는 먼저 UserRepository.deleteAllData로 지운다.
+     * 삭제되면 로그아웃 상태가 되어 기기 안 복약 데이터·알림은 MedicationRepository가 지운다 (설계문서 9-6).
      */
     public void deleteAccount(DeleteCallback callback) {
         FirebaseUser user = auth.getCurrentUser();
@@ -140,7 +140,7 @@ public class AuthRepository {
         });
     }
 
-    /** 로그아웃: Firebase + 카카오 (README 7-6). 카카오로 로그인하지 않았으면 카카오 쪽은 실패 로그만 남는다. */
+    /** 로그아웃: Firebase + 카카오 (설계문서 7-6). 카카오로 로그인하지 않았으면 카카오 쪽은 실패 로그만 남는다. */
     public void signOut() {
         auth.signOut();
         new KakaoSignInHelper().signOut();

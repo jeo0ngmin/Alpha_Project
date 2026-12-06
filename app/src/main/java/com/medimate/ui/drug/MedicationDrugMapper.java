@@ -6,7 +6,7 @@ import com.medimate.model.Drug;
 
 /**
  * 서버 약 정보(GET /medications/{itemSeq}: 품목 + e약은요 sections) → 약 상세 화면의 Drug.
- * 알약 식별 결과와 내 약 목록이 같이 쓴다. 설명·주의사항은 e약은요 원문만 쓴다 (README 5-5).
+ * 알약 식별 결과와 내 약 목록이 같이 쓴다. 설명·주의사항은 e약은요 원문만 쓴다 (설계문서 5-5).
  */
 public final class MedicationDrugMapper {
 

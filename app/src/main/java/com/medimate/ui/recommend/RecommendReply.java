@@ -17,7 +17,7 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * 챗봇 답변 문장을 만든다 (README 8-2, 8-7, 8-8). 순수 자바라 단위 테스트로 확인한다.
+ * 챗봇 답변 문장을 만든다 (설계문서 8-2, 8-7, 8-8). 순수 자바라 단위 테스트로 확인한다.
  * 추천은 규칙 표로만, 안내 문구는 표의 고정 문구로만 만든다.
  * 우선순위: 응급 > 진료 필요 > 알려진 위험 > 정보 부족 > 조건부 후보 (정책 P09).
  */
@@ -43,7 +43,7 @@ class RecommendReply {
 
     /**
      * 응급 안내 표(symptom_warnings.json의 emergency 줄)에 해당하면 그 고정 문구들. 없으면 빈 문자열.
-     * 모든 빌드에서 쓰며, 있으면 문진·추천 없이 바로 안내한다 (README 8-7).
+     * 모든 빌드에서 쓰며, 있으면 문진·추천 없이 바로 안내한다 (설계문서 8-7).
      */
     String emergencyWarningText(SymptomAnalysis analysis) {
         List<String> messages = new ArrayList<>();
@@ -251,7 +251,7 @@ class RecommendReply {
     }
 
     /**
-     * 답변에 실린 성분 이름 (규칙 표 + AI). 제품 링크를 만들 때 쓴다 (README 8-9).
+     * 답변에 실린 성분 이름 (규칙 표 + AI). 제품 링크를 만들 때 쓴다 (설계문서 8-9).
      * 진료 우선이면 추천을 하지 않으므로 빈 목록.
      */
     List<String> recommendedIngredients(SymptomAnalysis analysis) {

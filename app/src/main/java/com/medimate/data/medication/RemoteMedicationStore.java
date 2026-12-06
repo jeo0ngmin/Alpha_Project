@@ -8,7 +8,7 @@ import com.medimate.medication.MedicationSchedule;
 import java.util.List;
 
 /**
- * 복약 데이터의 서버 저장소. 나중에 Spring Boot 등으로 바꿀 때 구현만 교체한다 (README 9-2).
+ * 복약 데이터의 서버 저장소. 나중에 Spring Boot 등으로 바꿀 때 구현만 교체한다 (설계문서 9-2).
  * 모든 저장·조회 메서드는 호출한 스레드를 막으므로 백그라운드에서 부른다.
  */
 public interface RemoteMedicationStore {

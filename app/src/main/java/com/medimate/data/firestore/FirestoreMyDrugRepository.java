@@ -21,7 +21,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * MyDrugRepository의 Firestore 구현. 경로: users/{uid}/medications/{약 id} (README 9-2).
+ * MyDrugRepository의 Firestore 구현. 경로: users/{uid}/medications/{약 id} (설계문서 9-2).
  * 약 id는 itemSeq, e약은요에서 못 찾은 약은 이름으로 만든 값이라 같은 약을 두 번 넣어도 하나만 남는다.
  * 약 이름은 개인정보라 로그에 남기지 않는다.
  */

@@ -18,7 +18,7 @@ import com.medimate.auth.KakaoSignInHelper;
 import com.medimate.tts.TtsManager;
 
 /**
- * 로그인 화면: 버튼 세 개 (구글 / 카카오 / 전화번호) (README 7-1).
+ * 로그인 화면: 버튼 세 개 (구글 / 카카오 / 전화번호) (설계문서 7-1).
  * 실패 사유는 화면 아래 안내 띠와 TTS로 함께 알린다.
  */
 public class LoginActivity extends AppCompatActivity {

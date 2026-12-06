@@ -5,7 +5,7 @@ import com.google.gson.annotations.SerializedName;
 import java.util.ArrayList;
 import java.util.List;
 
-/** 증상 파악 결과 (README 8-6). 고민 이름은 규칙 표에 있는 것만 담긴다. */
+/** 증상 파악 결과 (설계문서 8-6). 고민 이름은 규칙 표에 있는 것만 담긴다. */
 public class SymptomAnalysis {
 
     @SerializedName("concerns")
@@ -42,7 +42,7 @@ public class SymptomAnalysis {
     List<AiSuggestion> aiSuggestions;
 
     /**
-     * 규칙 표에 없는 증상에 대해 AI가 고른 건강기능식품 성분 하나 (README 8-1, 2026-10-30 결정).
+     * 규칙 표에 없는 증상에 대해 AI가 고른 건강기능식품 성분 하나 (설계문서 8-1, 2026-10-30 결정).
      * ingredientId는 근거 규칙(8-8)의 성분 id로, 상호작용 확인에 쓴다. 목록에 없으면 OTHER.
      */
     public static class AiSuggestion {
@@ -94,7 +94,7 @@ public class SymptomAnalysis {
     }
 
     /**
-     * 사용자가 말한 약·지병·식사·예정 검사 하나와 근거 규칙 대상 id의 연결 (README 8-8).
+     * 사용자가 말한 약·지병·식사·예정 검사 하나와 근거 규칙 대상 id의 연결 (설계문서 8-8).
      * 성분을 알 수 없으면 UNCLEAR, 성분은 알지만 규칙 대상이 아니면 NOT_LISTED.
      */
     public static class Link {
@@ -164,7 +164,7 @@ public class SymptomAnalysis {
         return medications == null ? new ArrayList<>() : medications;
     }
 
-    /** 해당하는 병원 안내 표의 id (README 8-7). 안내 문구는 표의 고정 문구를 쓴다 */
+    /** 해당하는 병원 안내 표의 id (설계문서 8-7). 안내 문구는 표의 고정 문구를 쓴다 */
     public List<String> getWarnings() {
         return warnings == null ? new ArrayList<>() : warnings;
     }

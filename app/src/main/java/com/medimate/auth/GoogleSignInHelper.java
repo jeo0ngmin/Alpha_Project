@@ -22,7 +22,7 @@ import com.medimate.R;
 import java.util.concurrent.Executor;
 
 /**
- * 구글 → Firebase 로그인 (README 7-3). Credential Manager 방식.
+ * 구글 → Firebase 로그인 (설계문서 7-3). Credential Manager 방식.
  * 서버 클라이언트 ID는 google-services.json이 만드는 default_web_client_id를 쓴다. 코드에 적지 않는다.
  */
 public class GoogleSignInHelper {

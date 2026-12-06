@@ -5,7 +5,7 @@ import com.google.gson.annotations.SerializedName;
 import java.util.Collections;
 import java.util.List;
 
-/** GPT가 OCR 원문에서 구조화한 결과 (README 5-5). 이름·용법·보관법만 있고 효능·주의사항은 없다. */
+/** GPT가 OCR 원문에서 구조화한 결과 (설계문서 5-5). 이름·용법·보관법만 있고 효능·주의사항은 없다. */
 public class GptDrugList {
 
     private List<GptDrug> drugs;

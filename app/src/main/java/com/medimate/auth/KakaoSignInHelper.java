@@ -13,7 +13,7 @@ import com.kakao.sdk.user.model.User;
 import kotlin.Unit;
 
 /**
- * 카카오 SDK 로그인 (README 7-5, 1차 뼈대). 카카오톡이 있으면 카카오톡으로, 없거나 실패하면 카카오 계정으로.
+ * 카카오 SDK 로그인 (설계문서 7-5, 1차 뼈대). 카카오톡이 있으면 카카오톡으로, 없거나 실패하면 카카오 계정으로.
  * Firebase 연결은 2차. 그때까지 카카오 사용자는 Firebase 사용자가 아니다.
  */
 public class KakaoSignInHelper {
@@ -86,7 +86,7 @@ public class KakaoSignInHelper {
         return AuthApiClient.getInstance().hasToken();
     }
 
-    /** 로그아웃 (README 7-6). 실패해도 토큰은 지워진다. */
+    /** 로그아웃 (설계문서 7-6). 실패해도 토큰은 지워진다. */
     public void signOut() {
         UserApiClient.getInstance().logout(error -> {
             // 카카오로 로그인하지 않은 경우(TokenNotFound)는 정상이라 남기지 않는다

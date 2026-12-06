@@ -5,7 +5,7 @@ import java.util.Comparator;
 import java.util.List;
 
 /**
- * 인식된 글자 조각을 좌표 기준 Y(행) → X(열) 순으로 다시 정렬한다 (README 4-0).
+ * 인식된 글자 조각을 좌표 기준 Y(행) → X(열) 순으로 다시 정렬한다 (설계문서 4-0).
  * OCR 엔진의 타입을 쓰지 않으므로 CLOVA로 바꿔도 재사용한다.
  */
 public final class TextLineSorter {

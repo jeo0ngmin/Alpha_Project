@@ -48,7 +48,7 @@
 
         </com.google.android.material.card.MaterialCardView>
 
-        <!-- 제품 링크 버튼 (README 8-9). 링크가 없으면 비어 있다 -->
+        <!-- 제품 링크 버튼 (설계문서 8-9). 링크가 없으면 비어 있다 -->
         <LinearLayout
             android:id="@+id/links_container"
             android:layout_width="wrap_content"

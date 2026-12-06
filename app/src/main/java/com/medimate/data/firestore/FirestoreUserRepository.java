@@ -25,8 +25,8 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
 
 /**
- * UserRepository의 Firestore 구현 (README 9-2). 문서 경로: users/{uid}.
- * 본인 문서만 읽고 쓸 수 있게 보안 규칙을 건다 (README 9-3, firestore.rules).
+ * UserRepository의 Firestore 구현 (설계문서 9-2). 문서 경로: users/{uid}.
+ * 본인 문서만 읽고 쓸 수 있게 보안 규칙을 건다 (설계문서 9-3, firestore.rules).
  */
 public class FirestoreUserRepository implements UserRepository {
 

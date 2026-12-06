@@ -23,7 +23,7 @@ public class RecommendEngineTest {
         }
     }
 
-    /** 실제 규칙 표: 모든 규칙에 출처가 있고 고민이 5개 이상이다 (README 8-5) */
+    /** 실제 규칙 표: 모든 규칙에 출처가 있고 고민이 5개 이상이다 (설계문서 8-5) */
     @Test
     public void rulesFileHasSourcesAndAtLeastFiveConcerns() throws Exception {
         RecommendEngine engine = loadAssets();
@@ -86,7 +86,7 @@ public class RecommendEngineTest {
         assertTrue(loadAssets().recommend(Collections.singletonList("없는 고민")).isEmpty());
     }
 
-    /** 출처가 빈 규칙은 읽을 때 걸러 낸다 (README 8-1) */
+    /** 출처가 빈 규칙은 읽을 때 걸러 낸다 (설계문서 8-1) */
     @Test
     public void dropsRulesWithoutSource() {
         RecommendEngine engine = RecommendEngine.load(new StringReader(

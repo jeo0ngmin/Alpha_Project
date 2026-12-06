@@ -1,6 +1,6 @@
 package com.medimate.ocr;
 
-/** OCR 결과 전달 (README 4-0). 메인 스레드에서 호출된다. */
+/** OCR 결과 전달 (설계문서 4-0). 메인 스레드에서 호출된다. */
 public interface OcrCallback {
 
     /** 인식된 글자. 글자를 찾지 못하면 빈 문자열. */

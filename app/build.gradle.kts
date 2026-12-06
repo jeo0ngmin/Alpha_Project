@@ -6,7 +6,7 @@ plugins {
     id("com.google.gms.google-services")
 }
 
-// API 키는 프로젝트 루트의 secrets.properties에서 읽는다 (README 3-3, 커밋 금지)
+// API 키는 프로젝트 루트의 secrets.properties에서 읽는다 (설계문서 3-3, 커밋 금지)
 val secrets = Properties().apply {
     val f = rootProject.file("secrets.properties")
     if (f.exists()) f.inputStream().use { load(it) }
@@ -39,7 +39,7 @@ android {
                "KAKAO_NATIVE_APP_KEY", "CLAUDE_API_KEY", "SERVER_BASE_URL").forEach { key ->
             buildConfigField("String", key, "\"${secrets.getProperty(key, "")}\"")
         }
-        // 카카오 AuthCodeHandlerActivity의 scheme(kakao{키})에 쓴다 (README 7-5)
+        // 카카오 AuthCodeHandlerActivity의 scheme(kakao{키})에 쓴다 (설계문서 7-5)
         manifestPlaceholders["KAKAO_NATIVE_APP_KEY"] = secrets.getProperty("KAKAO_NATIVE_APP_KEY", "")
     }
 
@@ -94,7 +94,7 @@ dependencies {
     androidTestImplementation(libs.espresso.core)
     androidTestImplementation(libs.ext.junit)
 
-    // Firebase (README 7장)
+    // Firebase (설계문서 7장)
     implementation(platform(libs.firebase.bom))
     implementation(libs.firebase.analytics)
     implementation(libs.firebase.auth)

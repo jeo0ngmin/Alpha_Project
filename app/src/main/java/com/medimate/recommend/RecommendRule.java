@@ -3,7 +3,7 @@ package com.medimate.recommend;
 import java.util.ArrayList;
 import java.util.List;
 
-/** 규칙 표(assets/supplement_rules.json) 한 줄 (README 8-3). 모든 항목에 근거 출처가 있어야 한다. */
+/** 규칙 표(assets/supplement_rules.json) 한 줄 (설계문서 8-3). 모든 항목에 근거 출처가 있어야 한다. */
 public class RecommendRule {
 
     private String concern;     // 건강 고민 이름
@@ -30,7 +30,7 @@ public class RecommendRule {
         return source == null ? "" : source;
     }
 
-    /** 근거 출처가 있는 주의사항만 돌려준다 (README 8-1). 없으면 빈 문자열 */
+    /** 근거 출처가 있는 주의사항만 돌려준다 (설계문서 8-1). 없으면 빈 문자열 */
     public String getCaution() {
         return caution == null || getCautionSource().isEmpty() ? "" : caution;
     }

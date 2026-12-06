@@ -17,7 +17,7 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * 시작 자료의 근거 규칙·출처·용어를 모아 찾는다 (README 8-8). 순수 자바, 네트워크 없음.
+ * 시작 자료의 근거 규칙·출처·용어를 모아 찾는다 (설계문서 8-8). 순수 자바, 네트워크 없음.
  * 규칙에 걸리지 않았다는 것은 "안전"이 아니라 "모름"이다 (정책 P03). 판단은 이 표로만 하고 AI 기억으로 하지 않는다.
  */
 public class KnowledgeBase {
@@ -41,7 +41,7 @@ public class KnowledgeBase {
     KnowledgeBase(List<KnowledgeRule> rules, Map<String, Source> sources, Map<String, String> terms) {
         this.rules = new ArrayList<>();
         for (KnowledgeRule rule : rules) {
-            // 출처가 없는 규칙은 쓰지 않는다 (README 8-1)
+            // 출처가 없는 규칙은 쓰지 않는다 (설계문서 8-1)
             if (!rule.getSourceIds().isEmpty() && !rule.getSummary().isEmpty()) {
                 this.rules.add(rule);
             }

@@ -15,7 +15,7 @@ import com.medimate.auth.PhoneAuthHelper;
 import com.medimate.data.UserRepository;
 import com.medimate.tts.TtsManager;
 
-/** 내 정보 (JE 화면, README 10-2 B5): 로그인 방식·이메일(구글 계정)·전화번호 표시, 로그아웃, 탈퇴. */
+/** 내 정보 (JE 화면, 설계문서 10-2 B5): 로그인 방식·이메일(구글 계정)·전화번호 표시, 로그아웃, 탈퇴. */
 public class ProfileActivity extends AppCompatActivity {
 
     private static final String MSG_NO_PASSWORD = "구글, 카카오, 전화번호로 로그인해서 바꿀 비밀번호가 없어요.";
@@ -65,7 +65,7 @@ public class ProfileActivity extends AppCompatActivity {
     }
 
     private void signOut(AuthRepository auth) {
-        // Firebase 로그아웃 → 복약 데이터·알림 정리는 MedicationRepository가 계정 변경을 보고 처리한다 (README 9-6)
+        // Firebase 로그아웃 → 복약 데이터·알림 정리는 MedicationRepository가 계정 변경을 보고 처리한다 (설계문서 9-6)
         auth.signOut();
         Intent intent = new Intent(this, LoginActivity.class);
         intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
@@ -75,7 +75,7 @@ public class ProfileActivity extends AppCompatActivity {
 
     private String methodLabel(FirebaseUser user) {
         if (user == null) {
-            // Firebase 사용자가 아니면 카카오 로그인이다 (README 7-5). 카카오 토큰도 없으면 로그인하지 않은 것
+            // Firebase 사용자가 아니면 카카오 로그인이다 (설계문서 7-5). 카카오 토큰도 없으면 로그인하지 않은 것
             return getString(new KakaoSignInHelper().hasToken()
                     ? R.string.profile_method_kakao : R.string.profile_method_none);
         }

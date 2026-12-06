@@ -22,7 +22,7 @@ import java.util.HashSet;
 import java.util.Set;
 
 /**
- * 기기 알람 예약 (README 9-6). 시간 슬롯마다 다음 회차 하나만 일회성 알람으로 걸고,
+ * 기기 알람 예약 (설계문서 9-6). 시간 슬롯마다 다음 회차 하나만 일회성 알람으로 걸고,
  * 알람이 울리면 ReminderReceiver가 그다음 회차를 건다.
  * PendingIntent를 일정·슬롯별 주소로 구분해 같은 시각의 약도 서로 덮어쓰지 않는다.
  */

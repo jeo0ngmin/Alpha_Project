@@ -6,7 +6,7 @@
    See https://developer.android.com/about/versions/12/backup-restore
 -->
 <full-backup-content>
-    <!-- 복약 정보는 민감정보. Firestore에서 다시 받으므로 기기 백업에 넣지 않는다 (README 9-6) -->
+    <!-- 복약 정보는 민감정보. Firestore에서 다시 받으므로 기기 백업에 넣지 않는다 (설계문서 9-6) -->
     <exclude domain="database" path="medication.db" />
     <exclude domain="database" path="medication.db-shm" />
     <exclude domain="database" path="medication.db-wal" />

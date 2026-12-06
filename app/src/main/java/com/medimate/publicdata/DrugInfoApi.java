@@ -6,7 +6,7 @@ import retrofit2.Call;
 import retrofit2.http.GET;
 import retrofit2.http.Query;
 
-/** 의약품개요정보 (e약은요) — README 5-2. */
+/** 의약품개요정보 (e약은요) — 설계문서 5-2. */
 public interface DrugInfoApi {
 
     @GET("DrbEasyDrugInfoService/getDrbEasyDrugList")

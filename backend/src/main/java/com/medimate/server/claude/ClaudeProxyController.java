@@ -39,7 +39,7 @@ import com.medimate.server.common.MedimateProperties;
 import jakarta.servlet.http.HttpServletRequest;
 
 /**
- * 영양제 챗봇의 Claude 호출 중계 (앱 README 8-6). 키를 앱(APK)에 넣지 않기 위해 둔다.
+ * 영양제 챗봇의 Claude 호출 중계 (앱 설계문서 8-6). 키를 앱(APK)에 넣지 않기 위해 둔다.
  * 앱의 anthropic-java SDK가 baseUrl을 "{서버}/claude"로 두면 Messages API 요청이 그대로 온다.
  * 허용한 모델·최대 토큰 안에서만, 사용자(또는 IP)당 시간당 횟수 제한을 두고 서버의 키로 보낸다.
  * 앱이 보낸 x-api-key는 버린다. 대화 본문은 환자 정보라서 로그에 남기지 않는다.

@@ -33,7 +33,7 @@ import com.medimate.ui.schedule.MedicationScheduleViewModel;
 import java.time.LocalDate;
 
 /**
- * [JE 화면] 복약알림 (README 9-6). 주간 날짜 줄에서 날짜를 고르면 그날 먹을 약을 카드로 보여 주고,
+ * [JE 화면] 복약알림 (설계문서 9-6). 주간 날짜 줄에서 날짜를 고르면 그날 먹을 약을 카드로 보여 주고,
  * 카드의 시간 버튼을 누르면 복용 완료로 기록한다. 안내는 화면 메시지와 함께 음성으로도 제공한다.
  */
 public class MedicationReminderActivity extends AppCompatActivity {
@@ -101,7 +101,7 @@ public class MedicationReminderActivity extends AppCompatActivity {
         empty = findViewById(R.id.text_empty);
         bindBottomNav();
 
-        // 카카오 사용자는 아직 Firebase 사용자가 아니어서 서버에 저장할 수 없다 (README 7-5)
+        // 카카오 사용자는 아직 Firebase 사용자가 아니어서 서버에 저장할 수 없다 (설계문서 7-5)
         if (repository.currentOwner() == null) {
             findViewById(R.id.reminder_content).setVisibility(View.GONE);
             findViewById(R.id.btn_add_med_schedule).setVisibility(View.GONE);

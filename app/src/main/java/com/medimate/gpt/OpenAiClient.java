@@ -11,7 +11,7 @@ import okhttp3.logging.HttpLoggingInterceptor;
 import retrofit2.Retrofit;
 import retrofit2.converter.gson.GsonConverterFactory;
 
-/** OpenAI Retrofit 싱글턴. 요청 본문(OCR 원문)은 환자 정보라서 로그에 남기지 않는다 (README 13장). */
+/** OpenAI Retrofit 싱글턴. 요청 본문(OCR 원문)은 환자 정보라서 로그에 남기지 않는다 (설계문서 13장). */
 public final class OpenAiClient {
 
     private static final String TAG = "OpenAi";

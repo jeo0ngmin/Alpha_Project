@@ -11,7 +11,7 @@ import com.medimate.medication.IntakeRecord;
 import com.medimate.medication.MedicationSchedule;
 import com.medimate.medication.ScheduledAlarm;
 
-/** 기기 안의 복약 데이터. 네트워크 없이도 알림과 복용 체크가 되도록 이곳을 먼저 읽고 쓴다 (README 9-6). */
+/** 기기 안의 복약 데이터. 네트워크 없이도 알림과 복용 체크가 되도록 이곳을 먼저 읽고 쓴다 (설계문서 9-6). */
 @Database(entities = {MedicationSchedule.class, IntakeRecord.class, ScheduledAlarm.class},
         version = 1, exportSchema = false)
 @TypeConverters(MedicationConverters.class)

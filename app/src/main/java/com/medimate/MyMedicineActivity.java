@@ -28,7 +28,7 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
 /**
- * [JE 화면] 내 약 (README 9-2, 10-2 D2). 저장한 약 목록을 Firestore(MyDrugRepository)에서 읽는다.
+ * [JE 화면] 내 약 (설계문서 9-2, 10-2 D2). 저장한 약 목록을 Firestore(MyDrugRepository)에서 읽는다.
  * 누르면 약 상세(설명·주의사항은 서버의 e약은요), 길게 누르면 내 약에서 지운다.
  */
 public class MyMedicineActivity extends AppCompatActivity {

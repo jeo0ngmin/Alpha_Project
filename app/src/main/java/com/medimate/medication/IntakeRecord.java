@@ -7,7 +7,7 @@ import androidx.room.Index;
 import androidx.room.PrimaryKey;
 
 /**
- * 특정 날짜·특정 회차의 복용 기록 (README 9-6). 기본 키가 회차 키라서 같은 회차는 한 건만 생긴다.
+ * 특정 날짜·특정 회차의 복용 기록 (설계문서 9-6). 기본 키가 회차 키라서 같은 회차는 한 건만 생긴다.
  * 약 이름·복용량·시각을 복사해 두어, 일정을 고치거나 지워도 지난 기록은 그대로 보인다.
  */
 @Entity(tableName = "medication_intakes", indices = {@Index({"ownerUid", "scheduledDate"})})

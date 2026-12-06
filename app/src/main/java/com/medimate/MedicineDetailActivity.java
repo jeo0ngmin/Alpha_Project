@@ -100,7 +100,7 @@ public class MedicineDetailActivity extends AppCompatActivity {
         btnBack.setOnClickListener(v -> finish());
     }
 
-    /** 이름·복용법·보관법과 품목기준코드만 저장한다. 효능·주의사항 본문은 저장하지 않는다 (README 9-2) */
+    /** 이름·복용법·보관법과 품목기준코드만 저장한다. 효능·주의사항 본문은 저장하지 않는다 (설계문서 9-2) */
     private void saveToMyMedicine(Drug drug, View button) {
         MyDrugRepository repository = new FirestoreMyDrugRepository();
         if (!repository.isAvailable()) {

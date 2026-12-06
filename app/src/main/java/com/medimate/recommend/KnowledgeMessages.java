@@ -5,7 +5,7 @@ import java.util.Collection;
 import java.util.List;
 
 /**
- * 근거 규칙으로 만드는 안내 문장 (README 8-8). 문장 틀은 고정이고, 내용은 규칙의 근거 요약·적용 한계만 쓴다.
+ * 근거 규칙으로 만드는 안내 문장 (설계문서 8-8). 문장 틀은 고정이고, 내용은 규칙의 근거 요약·적용 한계만 쓴다.
  * AI가 만든 문장을 넣지 않는다. 출처는 화면·낭독에 보여 주지 않는다 (2026-10-30 결정, 데이터에는 남긴다).
  */
 public final class KnowledgeMessages {

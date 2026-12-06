@@ -44,7 +44,7 @@ public final class ApiClient {
         return create(baseUrl, logging, null);
     }
 
-    /** tokens가 있으면 요청마다 Firebase 로그인 토큰을 붙인다 (서버 로그인 확인, README 7-5) */
+    /** tokens가 있으면 요청마다 Firebase 로그인 토큰을 붙인다 (서버 로그인 확인, 설계문서 7-5) */
     public static MedimateApi create(String baseUrl, boolean logging, AuthTokenInterceptor.TokenSource tokens) {
         OkHttpClient.Builder http = new OkHttpClient.Builder()
                 .connectTimeout(10, TimeUnit.SECONDS)

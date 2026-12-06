@@ -6,9 +6,9 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * 챗봇 대화에서 사용자 증상을 파악한다 (README 8-2, 8-6).
+ * 챗봇 대화에서 사용자 증상을 파악한다 (설계문서 8-2, 8-6).
  * 화면·ViewModel은 이 인터페이스만 참조한다. 규칙 표에 있는 증상의 성분은 RecommendEngine이 정하고,
- * 규칙 표에 없는 증상만 분석기가 성분을 고른다 (ai_suggestions, README 8-1).
+ * 규칙 표에 없는 증상만 분석기가 성분을 고른다 (ai_suggestions, 설계문서 8-1).
  */
 public interface SymptomAnalyzer {
 
@@ -27,13 +27,13 @@ public interface SymptomAnalyzer {
     final class Vocabulary {
         /** 규칙 표의 고민 이름 → 그 고민이 다루는 범위 */
         public final Map<String, String> concerns;
-        /** 병원 진료 안내 id → 다루는 증상 (README 8-7) */
+        /** 병원 진료 안내 id → 다루는 증상 (설계문서 8-7) */
         public final Map<String, String> warnings;
-        /** 응급·진료 분류 id → 상황 설명 (README 8-8, 디버그 빌드만) */
+        /** 응급·진료 분류 id → 상황 설명 (설계문서 8-8, 디버그 빌드만) */
         public final Map<String, String> triage;
-        /** 약·질환 연결 대상 id → 한국어 이름 (README 8-8, 디버그 빌드만) */
+        /** 약·질환 연결 대상 id → 한국어 이름 (설계문서 8-8, 디버그 빌드만) */
         public final Map<String, String> linkTargets;
-        /** 근거 규칙의 성분 id. AI 추천 성분을 여기에 맞춘다 (README 8-8, 디버그 빌드만) */
+        /** 근거 규칙의 성분 id. AI 추천 성분을 여기에 맞춘다 (설계문서 8-8, 디버그 빌드만) */
         public final List<String> ingredientIds;
 
         public Vocabulary(Map<String, String> concerns, Map<String, String> warnings,

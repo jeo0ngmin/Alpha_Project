@@ -11,7 +11,7 @@ import okhttp3.logging.HttpLoggingInterceptor;
 import retrofit2.Retrofit;
 import retrofit2.converter.gson.GsonConverterFactory;
 
-/** 식약처 공공데이터 Retrofit 싱글턴 (README 5-4). */
+/** 식약처 공공데이터 Retrofit 싱글턴 (설계문서 5-4). */
 public final class PublicDataClient {
 
     private static final String TAG = "PublicData";
@@ -39,7 +39,7 @@ public final class PublicDataClient {
     }
 
     private static OkHttpClient buildHttpClient() {
-        // 요청 URL에 serviceKey가 찍히므로 로그에서 값을 가린다. 릴리스에서는 로그를 끈다 (README 10장).
+        // 요청 URL에 serviceKey가 찍히므로 로그에서 값을 가린다. 릴리스에서는 로그를 끈다 (설계문서 10장).
         HttpLoggingInterceptor logging = new HttpLoggingInterceptor(message ->
                 Log.d(TAG, redactServiceKey(message)));
         logging.setLevel(BuildConfig.DEBUG ? HttpLoggingInterceptor.Level.BASIC

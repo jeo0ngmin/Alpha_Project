@@ -16,7 +16,7 @@ import retrofit2.Callback;
 import retrofit2.Response;
 
 /**
- * OCR 원문에서 약 이름·용법·보관법만 구조화한다 (README 5-5).
+ * OCR 원문에서 약 이름·용법·보관법만 구조화한다 (설계문서 5-5).
  * 효능·주의사항·상호작용은 GPT가 만들지 않는다. 그 항목은 e약은요에서 채운다.
  */
 public class GptProcessor {

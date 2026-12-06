@@ -78,7 +78,7 @@ public class HomeActivity extends AppCompatActivity {
 
         MedicationRepository repository = MedicationRepository.get(this);
         if (repository.currentOwner() == null) {
-            // 카카오 사용자는 아직 Firebase 사용자가 아니어서 일정을 저장할 수 없다 (README 7-5)
+            // 카카오 사용자는 아직 Firebase 사용자가 아니어서 일정을 저장할 수 없다 (설계문서 7-5)
             countText.setText("-");
             emptyText.setText(MSG_LOGIN_REQUIRED);
             emptyText.setVisibility(View.VISIBLE);

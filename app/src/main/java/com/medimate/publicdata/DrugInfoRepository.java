@@ -15,7 +15,7 @@ import retrofit2.Callback;
 import retrofit2.Response;
 
 /**
- * 약 이름으로 e약은요를 조회한다 (README 5-4). 1차는 여러 건이면 첫 번째를 쓴다. 캐시는 2차.
+ * 약 이름으로 e약은요를 조회한다 (설계문서 5-4). 1차는 여러 건이면 첫 번째를 쓴다. 캐시는 2차.
  */
 public class DrugInfoRepository {
 

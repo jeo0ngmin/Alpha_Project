@@ -21,7 +21,7 @@ public record MedimateProperties(Storage storage, Limits limits, Pill pill, Mfds
     }
 
     /**
-     * 영양제 챗봇의 Claude 호출 중계 (앱 README 8-6). 키는 apiKey(환경변수) 또는 apiKeyFile에서 읽는다.
+     * 영양제 챗봇의 Claude 호출 중계 (앱 설계문서 8-6). 키는 apiKey(환경변수) 또는 apiKeyFile에서 읽는다.
      * allowedModels: 쉼표로 구분한 허용 모델. maxTokens: 요청 한 번의 최대 출력 토큰. hourly: 사용자(또는 IP)당 시간당 횟수.
      * bedrock: 값이 있으면 Anthropic 대신 Amazon Bedrock으로 보낸다.
      */

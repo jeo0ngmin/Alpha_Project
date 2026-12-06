@@ -60,7 +60,7 @@ public final class ReminderNotifier {
                 ReminderActionReceiver.intent(context, key, schedule.id, slot.slotId, date.toString()),
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
 
-        // 잠금 화면에는 약 이름을 숨긴다 (복약 정보는 민감정보, README 9-5)
+        // 잠금 화면에는 약 이름을 숨긴다 (복약 정보는 민감정보, 설계문서 9-5)
         NotificationCompat.Builder publicVersion = new NotificationCompat.Builder(context, CHANNEL_ID)
                 .setSmallIcon(R.drawable.ic_pill)
                 .setContentTitle(context.getString(R.string.reminder_title));

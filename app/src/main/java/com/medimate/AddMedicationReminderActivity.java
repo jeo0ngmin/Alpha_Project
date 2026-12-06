@@ -46,7 +46,7 @@ import java.util.List;
 import java.util.UUID;
 
 /**
- * [JE 화면] 복용 알림 추가·수정 (README 9-6).
+ * [JE 화면] 복용 알림 추가·수정 (설계문서 9-6).
  * 복용량과 시각은 미리 채우지 않고 사용자가 입력한 값만 저장한다.
  * 저장은 MedicationRepository(기기 DB + Firestore 동기화, 알림 예약)가 맡는다.
  */

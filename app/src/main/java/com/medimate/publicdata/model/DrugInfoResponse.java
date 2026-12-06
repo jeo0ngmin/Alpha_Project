@@ -3,7 +3,7 @@ package com.medimate.publicdata.model;
 import java.util.Collections;
 import java.util.List;
 
-/** e약은요 응답 래퍼: header / body / items (README 5-2). */
+/** e약은요 응답 래퍼: header / body / items (설계문서 5-2). */
 public class DrugInfoResponse {
 
     /** 정상 응답의 header.resultCode */

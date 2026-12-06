@@ -18,7 +18,7 @@ import java.io.InputStreamReader;
 import java.io.Reader;
 import java.nio.charset.StandardCharsets;
 
-/** 실제 assets(규칙 표·근거 규칙)로 답변 흐름을 확인한다 (README 8-8) */
+/** 실제 assets(규칙 표·근거 규칙)로 답변 흐름을 확인한다 (설계문서 8-8) */
 public class RecommendReplyTest {
 
     private RecommendEngine engine;
@@ -191,7 +191,7 @@ public class RecommendReplyTest {
         assertFalse(text.contains("NIH"));
     }
 
-    /** 제품 링크는 규칙 표 + AI 성분으로 만들고, 진료 우선이면 만들지 않는다 (README 8-9) */
+    /** 제품 링크는 규칙 표 + AI 성분으로 만들고, 진료 우선이면 만들지 않는다 (설계문서 8-9) */
     @Test
     public void recommendedIngredientsForProductLinks() {
         SymptomAnalysis a = analysis("{\"concerns\":[\"눈 건강\"],\"unmatched\":true,\"ai_suggestions\":["

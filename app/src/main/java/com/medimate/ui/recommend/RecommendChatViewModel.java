@@ -29,10 +29,10 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * 영양제 추천 챗봇 (README 8-2). 사용자 말 → Claude가 증상 파악 → 응급이면 바로 119 안내 →
+ * 영양제 추천 챗봇 (설계문서 8-2). 사용자 말 → Claude가 증상 파악 → 응급이면 바로 119 안내 →
  * (부족하면 추가 질문) → 지병·약 질문 → (약·질환 연결 확인) → 규칙 표로 성분 결정 → 답변.
  * 추천을 한 번 내면 상담이 끝나고, 다음 입력은 새 상담으로 본다.
- * 제품 조회(건강기능식품 API)는 실제 응답을 받은 뒤 붙인다 (README 8-4).
+ * 제품 조회(건강기능식품 API)는 실제 응답을 받은 뒤 붙인다 (설계문서 8-4).
  */
 public class RecommendChatViewModel extends AndroidViewModel {
 
@@ -40,18 +40,18 @@ public class RecommendChatViewModel extends AndroidViewModel {
 
     static final String MSG_WELCOME = "어떤 건강 고민이 있는지 말씀해 주세요. 예를 들어 \"요즘 눈이 침침하고 피곤해요\"처럼요.";
     static final String MSG_RULES_FAILED = "추천 규칙을 불러오지 못했어요.";
-    /** 추천 전에 한 번 묻는다 (README 8-2). 지병 때문에 생긴 증상일 수 있어서다 (예: 당뇨병성 신경병증의 손발 저림) */
+    /** 추천 전에 한 번 묻는다 (설계문서 8-2). 지병 때문에 생긴 증상일 수 있어서다 (예: 당뇨병성 신경병증의 손발 저림) */
     static final String MSG_HISTORY = "영양제를 알려 드리기 전에 여쭤볼게요. "
             + "평소 앓고 계신 병이 있거나 드시고 있는 약이 있으세요? 없으면 없다고 말씀해 주세요.";
-    /** 제품 링크 말풍선 (README 8-9). 쿠팡 검색 순서는 광고·판매 순위라 직접 확인을 안내한다 */
+    /** 제품 링크 말풍선 (설계문서 8-9). 쿠팡 검색 순서는 광고·판매 순위라 직접 확인을 안내한다 */
     static final String MSG_PRODUCTS = "추천한 성분의 제품을 쿠팡에서 찾아볼 수 있게 아래에 버튼을 붙였어요. "
             + "쿠팡의 검색 순서는 광고나 판매 순위라서, 제품을 고르기 전에 성분과 함량, 주의사항을 꼭 확인하세요.";
-    /** 한 상담에서 추가 질문을 하는 최대 횟수 (README 8-2) */
+    /** 한 상담에서 추가 질문을 하는 최대 횟수 (설계문서 8-2) */
     static final int MAX_FOLLOW_UPS = 2;
 
     private final RecommendEngine engine;
     private final List<SymptomWarning> warnings;
-    /** 시작 자료의 근거 규칙. 전문가 검토 전이라 디버그 빌드에서만 읽는다 (README 8-8, 정책 P10) */
+    /** 시작 자료의 근거 규칙. 전문가 검토 전이라 디버그 빌드에서만 읽는다 (설계문서 8-8, 정책 P10) */
     private final KnowledgeBase knowledge;
     private final RecommendReply reply;
     private final SymptomAnalyzer analyzer = new ClaudeSymptomAnalyzer();
@@ -156,7 +156,7 @@ public class RecommendChatViewModel extends AndroidViewModel {
         }
         String answer = reply.build(analysis);
         List<String> ingredients = reply.recommendedIngredients(analysis);
-        // 추천 기록 (README 10-2 D3). 대화 본문·지병·복용 약은 남기지 않는다
+        // 추천 기록 (설계문서 10-2 D3). 대화 본문·지병·복용 약은 남기지 않는다
         history.save(recordedConcerns(analysis), ingredients);
         List<ProductLinks.Link> links = ProductLinks.forIngredients(ingredients);
         if (links.isEmpty()) {

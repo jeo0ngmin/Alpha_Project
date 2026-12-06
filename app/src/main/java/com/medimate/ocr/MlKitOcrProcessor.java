@@ -13,7 +13,7 @@ import com.google.mlkit.vision.text.korean.KoreanTextRecognizerOptions;
 import java.util.ArrayList;
 import java.util.List;
 
-/** ML Kit 한국어 인식기로 구현한 OCR (README 4-0). 기기 안에서 인식하므로 네트워크·키가 필요 없다. */
+/** ML Kit 한국어 인식기로 구현한 OCR (설계문서 4-0). 기기 안에서 인식하므로 네트워크·키가 필요 없다. */
 public class MlKitOcrProcessor implements OcrProcessor {
 
     private static final String TAG = "MlKitOcr";

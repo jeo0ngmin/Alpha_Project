@@ -14,7 +14,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * RecommendationRepository의 Firestore 구현. 경로: users/{uid}/recommendations/{자동 id} (README 9-2).
+ * RecommendationRepository의 Firestore 구현. 경로: users/{uid}/recommendations/{자동 id} (설계문서 9-2).
  * 기록 내용은 건강 정보라 로그에 남기지 않는다.
  */
 public class FirestoreRecommendationRepository implements RecommendationRepository {

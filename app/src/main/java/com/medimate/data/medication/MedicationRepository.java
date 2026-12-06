@@ -34,7 +34,7 @@ import java.util.concurrent.Executor;
 import java.util.concurrent.Executors;
 
 /**
- * 복약 일정·복용 기록의 단일 창구 (README 9-6). 화면·알림은 이 클래스만 참조한다.
+ * 복약 일정·복용 기록의 단일 창구 (설계문서 9-6). 화면·알림은 이 클래스만 참조한다.
  * 항상 기기(Room)에 먼저 저장하고 서버 동기화는 MedicationSyncWorker가 맡는다.
  * 저장 뒤에는 알람 예약을 다시 맞춘다. 기기 쓰기는 한 스레드에서 차례로 처리한다.
  */

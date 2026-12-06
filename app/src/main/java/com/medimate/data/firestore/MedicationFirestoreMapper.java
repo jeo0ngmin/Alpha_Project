@@ -13,7 +13,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-/** 일정·복용 기록과 Firestore 문서 필드 변환 (README 9-2). */
+/** 일정·복용 기록과 Firestore 문서 필드 변환 (설계문서 9-2). */
 final class MedicationFirestoreMapper {
 
     private MedicationFirestoreMapper() {

@@ -24,10 +24,10 @@ import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
 
 /**
- * RemoteMedicationStore의 Firestore 구현 (README 9-2).
+ * RemoteMedicationStore의 Firestore 구현 (설계문서 9-2).
  * 경로: users/{uid}/medicationSchedules/{버전 id}, users/{uid}/medicationIntakes/{회차 키}.
  * 문서 id가 정해져 있어 네트워크 재시도나 동시 저장에도 같은 회차의 문서는 하나뿐이다.
- * 본인 문서만 접근하는 보안 규칙(README 9-3)이 하위 컬렉션까지 적용된다.
+ * 본인 문서만 접근하는 보안 규칙(설계문서 9-3)이 하위 컬렉션까지 적용된다.
  */
 public class FirestoreMedicationStore implements RemoteMedicationStore {
 

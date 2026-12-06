@@ -1,4 +1,4 @@
-// 오늘 복용 회차와 복용 완료 기록 (앱의 MedicationRepository·DayPlanner와 같은 규칙, README 9-2).
+// 오늘 복용 회차와 복용 완료 기록 (앱의 MedicationRepository·DayPlanner와 같은 규칙, 설계문서 9-2).
 // 경로: users/{uid}/medicationSchedules/{버전 id}, users/{uid}/medicationIntakes/{회차 키}
 // 화면(app.js)은 Firestore를 직접 부르지 않고 이 파일의 함수만 쓴다.
 import { currentUser, FIREBASE_VERSION, getFirebaseApp } from "./auth.js";

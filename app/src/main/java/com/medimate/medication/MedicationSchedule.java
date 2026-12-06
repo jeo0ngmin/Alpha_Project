@@ -11,7 +11,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * 반복되는 복약 일정의 한 버전 (README 9-6). 이미 시작한 일정을 고치면 이 행은 어제까지로 닫고
+ * 반복되는 복약 일정의 한 버전 (설계문서 9-6). 이미 시작한 일정을 고치면 이 행은 어제까지로 닫고
  * 같은 seriesId로 새 행을 만들어, 지난 날짜의 일정이 바뀌지 않게 한다.
  */
 @Entity(tableName = "medication_schedules", indices = {@Index("ownerUid"), @Index("seriesId")})

@@ -13,7 +13,7 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * 고민 → 추천 성분 (README 8-1). 규칙 표로만 정하고, 순수 자바라 네트워크가 없다.
+ * 고민 → 추천 성분 (설계문서 8-1). 규칙 표로만 정하고, 순수 자바라 네트워크가 없다.
  * 출처가 비어 있는 규칙은 읽을 때 걸러 낸다.
  */
 public class RecommendEngine {

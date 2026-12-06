@@ -7,7 +7,7 @@ import java.util.Objects;
 public class TimeSlot {
 
     public final String slotId;
-    /** "HH:mm". 기기 시간대의 벽시계 시각으로 해석한다 (README 9-6) */
+    /** "HH:mm". 기기 시간대의 벽시계 시각으로 해석한다 (설계문서 9-6) */
     public final String time;
 
     public TimeSlot(String slotId, String time) {

@@ -5,7 +5,7 @@ import com.medimate.recommend.ProductLinks;
 import java.util.ArrayList;
 import java.util.List;
 
-/** 채팅 말풍선 하나. 봇 말풍선에는 링크 버튼이 붙을 수 있다 (README 8-9) */
+/** 채팅 말풍선 하나. 봇 말풍선에는 링크 버튼이 붙을 수 있다 (설계문서 8-9) */
 public class ChatMessage {
 
     public enum Role { USER, BOT }

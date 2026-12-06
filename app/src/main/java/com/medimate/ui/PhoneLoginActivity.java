@@ -18,7 +18,7 @@ import com.medimate.auth.PhoneAuthHelper;
 import com.medimate.tts.TtsManager;
 
 /**
- * 전화번호 로그인 화면 (README 7-4, B3):
+ * 전화번호 로그인 화면 (설계문서 7-4, B3):
  * 번호 입력 → 인증번호 받기 → 인증번호 입력 → 확인.
  * 안내는 TTS로도 읽어 준다.
  */

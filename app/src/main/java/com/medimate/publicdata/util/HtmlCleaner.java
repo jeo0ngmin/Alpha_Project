@@ -2,7 +2,7 @@ package com.medimate.publicdata.util;
 
 import androidx.core.text.HtmlCompat;
 
-/** e약은요 응답에 섞인 <p>, <sup> 같은 HTML 태그를 제거하고 공백을 정리한다 (README 5-2). */
+/** e약은요 응답에 섞인 <p>, <sup> 같은 HTML 태그를 제거하고 공백을 정리한다 (설계문서 5-2). */
 public final class HtmlCleaner {
 
     private HtmlCleaner() {

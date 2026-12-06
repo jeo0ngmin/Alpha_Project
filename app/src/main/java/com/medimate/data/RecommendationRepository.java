@@ -3,7 +3,7 @@ package com.medimate.data;
 import java.util.List;
 
 /**
- * 추천 기록 저장소 (README 9-2, 9-4, 10-2 D3). 화면·ViewModel은 Firestore 대신 이 인터페이스만 참조한다.
+ * 추천 기록 저장소 (설계문서 9-2, 9-4, 10-2 D3). 화면·ViewModel은 Firestore 대신 이 인터페이스만 참조한다.
  * 대화 본문·지병·복용 약은 저장하지 않는다. 고민과 추천 성분만 둔다.
  */
 public interface RecommendationRepository {

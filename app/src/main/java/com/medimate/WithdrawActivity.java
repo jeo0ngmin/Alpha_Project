@@ -17,8 +17,8 @@ import com.medimate.ui.LoginActivity;
 import com.medimate.ui.Notice;
 
 /**
- * 회원 탈퇴 (JE 화면, README 7-6, 9-5). 이 화면 자체가 "정말 탈퇴할까요?" 확인이다.
- * 탈퇴 버튼: users/{uid} 아래 데이터 삭제 → Firebase 계정 삭제 → 기기 복약 데이터·알림 정리(README 9-6) → 로그인 화면.
+ * 회원 탈퇴 (JE 화면, 설계문서 7-6, 9-5). 이 화면 자체가 "정말 탈퇴할까요?" 확인이다.
+ * 탈퇴 버튼: users/{uid} 아래 데이터 삭제 → Firebase 계정 삭제 → 기기 복약 데이터·알림 정리(설계문서 9-6) → 로그인 화면.
  */
 public class WithdrawActivity extends AppCompatActivity {
 

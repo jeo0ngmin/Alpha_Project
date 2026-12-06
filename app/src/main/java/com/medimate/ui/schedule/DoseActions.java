@@ -14,7 +14,7 @@ import java.time.LocalDateTime;
 import java.util.function.Consumer;
 
 /**
- * 복용 회차 버튼을 눌렀을 때의 동작 (README 9-6). 홈과 복약알림 화면이 같이 쓴다.
+ * 복용 회차 버튼을 눌렀을 때의 동작 (설계문서 9-6). 홈과 복약알림 화면이 같이 쓴다.
  * 미래 회차는 막고, 이른 복용과 완료 취소는 한 번 더 묻는다. 안내는 say로 보여 주고 읽어 준다.
  */
 public final class DoseActions {

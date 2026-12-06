@@ -13,7 +13,7 @@ import java.util.List;
 
 public class SymptomWarningTest {
 
-    /** 실제 병원 안내 표: 모든 줄에 출처와 고정 문구가 있다 (README 8-7) */
+    /** 실제 병원 안내 표: 모든 줄에 출처와 고정 문구가 있다 (설계문서 8-7) */
     @Test
     public void warningsFileHasSources() throws Exception {
         try (Reader reader = new InputStreamReader(

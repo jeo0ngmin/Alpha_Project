@@ -3,7 +3,7 @@ package com.medimate.model;
 import java.io.Serializable;
 
 /**
- * 화면에 보여 줄 약 한 개 (README 6-3). 이름·용법은 OCR 원문(GPT 정리), 설명·주의사항은 e약은요.
+ * 화면에 보여 줄 약 한 개 (설계문서 6-3). 이름·용법은 OCR 원문(GPT 정리), 설명·주의사항은 e약은요.
  * 화면용·낭독용 분리와 낭독 문장 변환은 2차.
  */
 public class Drug implements Serializable {

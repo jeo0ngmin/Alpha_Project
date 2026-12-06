@@ -24,7 +24,7 @@ import com.medimate.ui.recommend.ChatAdapter;
 import com.medimate.ui.recommend.RecommendChatViewModel;
 
 /**
- * [JE 화면] 챗봇. 증상을 말하면 영양제 성분을 추천한다 (README 8장, RecommendChatViewModel).
+ * [JE 화면] 챗봇. 증상을 말하면 영양제 성분을 추천한다 (설계문서 8장, RecommendChatViewModel).
  * 빠른 질문 버튼은 예시 문장을 입력창에 넣는다. 봇 답변은 TTS로도 읽어 준다.
  */
 public class ChatbotActivity extends AppCompatActivity {
@@ -113,7 +113,7 @@ public class ChatbotActivity extends AppCompatActivity {
         tts.speak(question + ". 전송 버튼을 누르면 물어볼게요.");
     }
 
-    /** 쿠팡 검색 화면을 연다. 쿠팡 앱이 있으면 앱이, 없으면 브라우저가 연다 (README 8-9) */
+    /** 쿠팡 검색 화면을 연다. 쿠팡 앱이 있으면 앱이, 없으면 브라우저가 연다 (설계문서 8-9) */
     private void openLink(ProductLinks.Link link) {
         try {
             startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(link.url)));

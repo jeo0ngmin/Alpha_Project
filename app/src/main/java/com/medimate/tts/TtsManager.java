@@ -6,7 +6,7 @@ import android.util.Log;
 
 import java.util.Locale;
 
-/** 한국어 음성 낭독. 화면을 못 보는 사용자에게는 실패·진행 안내 음성이 곧 UI다 (README 4-4). */
+/** 한국어 음성 낭독. 화면을 못 보는 사용자에게는 실패·진행 안내 음성이 곧 UI다 (설계문서 4-1). */
 public class TtsManager {
 
     private static final String TAG = "Tts";

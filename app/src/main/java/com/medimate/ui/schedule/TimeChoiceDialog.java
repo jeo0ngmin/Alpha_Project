@@ -12,7 +12,7 @@ import java.time.LocalTime;
 import java.util.function.Consumer;
 
 /**
- * 알림 시간 고르기 (README 9-6). 시계 모양 대신 위아래로 돌리는 휠(오전/오후 · 시 · 분)로 고른다.
+ * 알림 시간 고르기 (설계문서 9-6). 시계 모양 대신 위아래로 돌리는 휠(오전/오후 · 시 · 분)로 고른다.
  * 열 때 지금 값을 읽어 주고, "확인"을 누르면 고른 시간을 읽어 준다.
  */
 public final class TimeChoiceDialog {
