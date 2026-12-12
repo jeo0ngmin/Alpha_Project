@@ -8,6 +8,7 @@ import android.content.pm.PackageManager;
 import android.net.Uri;
 import android.os.Bundle;
 import android.util.Log;
+import android.view.Surface;
 import android.widget.TextView;
 
 import androidx.activity.result.ActivityResultLauncher;
@@ -112,7 +113,7 @@ public class GuidedCameraActivity extends AppCompatActivity {
                 preview.setSurfaceProvider(view.getSurfaceProvider());
                 imageCapture = new ImageCapture.Builder()
                         .setCaptureMode(ImageCapture.CAPTURE_MODE_MAXIMIZE_QUALITY)
-                        .setTargetRotation(view.getDisplay() != null ? view.getDisplay().getRotation() : 0)
+                        .setTargetRotation(view.getDisplay() != null ? view.getDisplay().getRotation() : Surface.ROTATION_0)
                         .build();
                 provider.unbindAll();
                 provider.bindToLifecycle(this, CameraSelector.DEFAULT_BACK_CAMERA, preview, imageCapture);
