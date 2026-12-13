@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- PillPhoto: 사진을 넣기 전의 아이콘 상태(크기·배경)를 기억해 두는 태그 -->
+    <item name="tag_pill_icon_original" type="id" />
+</resources>

@@ -1,0 +1,143 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<!-- JE 원래 디자인: 가운데 제목, 알약 로고, 간편 로그인 버튼 3개 (회원가입은 없앰: 처음 로그인하면 가입된다) -->
+<androidx.constraintlayout.widget.ConstraintLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/login_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/medimate_bg">
+
+
+    <!-- 뒤로가기 -->
+    <ImageButton
+        android:id="@+id/btn_back"
+        android:layout_width="48dp"
+        android:layout_height="48dp"
+        android:layout_marginStart="5dp"
+        android:layout_marginTop="8dp"
+        android:background="@android:color/transparent"
+        android:contentDescription="@string/back"
+        android:padding="12dp"
+        android:src="@drawable/ic_back"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        app:tint="@color/medimate_icon_green" />
+
+
+    <!-- 화면 제목 (가운데) -->
+    <TextView
+        android:id="@+id/tv_title"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="로그인"
+        android:textColor="@color/text_primary"
+        android:textSize="22sp"
+        android:textStyle="bold"
+        app:layout_constraintBottom_toBottomOf="@id/btn_back"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="@id/btn_back" />
+
+
+    <!-- 알약 로고 -->
+    <FrameLayout
+        android:id="@+id/logo_container"
+        android:layout_width="110dp"
+        android:layout_height="110dp"
+        android:layout_marginTop="62dp"
+        android:background="@drawable/bg_icon_circle"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/btn_back">
+
+        <ImageView
+            android:layout_width="56dp"
+            android:layout_height="56dp"
+            android:layout_gravity="center"
+            android:contentDescription="@string/medimate_logo"
+            android:src="@drawable/ic_capsule" />
+
+    </FrameLayout>
+
+
+    <!-- Medimate -->
+    <TextView
+        android:id="@+id/tv_medimate"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="12dp"
+        android:text="Medimate"
+        android:textColor="@color/medimate_icon_green"
+        android:textSize="28sp"
+        android:textStyle="bold"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/logo_container" />
+
+
+    <!-- 간편 로그인 -->
+    <TextView
+        android:id="@+id/tv_simple_login"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="44dp"
+        android:text="간편 로그인"
+        android:textColor="@color/text_secondary"
+        android:textSize="14sp"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/tv_medimate" />
+
+
+    <!-- Google 로그인 -->
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/btn_google"
+        android:layout_width="0dp"
+        android:layout_height="56dp"
+        android:layout_marginStart="36dp"
+        android:layout_marginTop="16dp"
+        android:layout_marginEnd="36dp"
+        android:text="Google로 로그인하기"
+        android:textColor="@color/text_primary"
+        app:backgroundTint="@color/white"
+        app:cornerRadius="14dp"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/tv_simple_login"
+        app:strokeColor="@color/card_border"
+        app:strokeWidth="1dp" />
+
+
+    <!-- 카카오 로그인 -->
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/btn_kakao"
+        android:layout_width="0dp"
+        android:layout_height="56dp"
+        android:layout_marginTop="12dp"
+        android:text="카카오로 로그인하기"
+        android:textColor="#241817"
+        app:backgroundTint="#FEE502"
+        app:cornerRadius="14dp"
+        app:layout_constraintEnd_toEndOf="@id/btn_google"
+        app:layout_constraintStart_toStartOf="@id/btn_google"
+        app:layout_constraintTop_toBottomOf="@id/btn_google" />
+
+
+    <!-- 휴대폰 번호 로그인 -->
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/btn_phone"
+        android:layout_width="0dp"
+        android:layout_height="56dp"
+        android:layout_marginTop="12dp"
+        android:text="휴대폰 번호로 로그인"
+        android:textColor="@color/text_primary"
+        app:backgroundTint="#EEEEEE"
+        app:cornerRadius="14dp"
+        app:layout_constraintEnd_toEndOf="@id/btn_google"
+        app:layout_constraintStart_toStartOf="@id/btn_google"
+        app:layout_constraintTop_toBottomOf="@id/btn_kakao" />
+
+
+</androidx.constraintlayout.widget.ConstraintLayout>

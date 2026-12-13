@@ -1,0 +1,194 @@
+<resources xmlns:tools="http://schemas.android.com/tools">
+
+    <!-- ========================= -->
+    <!-- Medimate 기본 테마 -->
+    <!-- ========================= -->
+
+    <!-- 화면이 모두 밝은 색으로 그려져 있어서 기기가 다크 모드여도 밝은 테마로 고정한다 -->
+    <style name="Base.Theme.Medimate" parent="Theme.Material3.Light.NoActionBar">
+
+        <!-- JE 메인 세이지 -->
+        <item name="colorPrimary">@color/medimate_sage</item>
+        <item name="colorOnPrimary">@color/white</item>
+
+        <!-- 선택된 컨트롤의 연한 배경 -->
+        <item name="colorPrimaryContainer">@color/medimate_sage_soft</item>
+        <item name="colorOnPrimaryContainer">@color/medimate_sage_dark</item>
+
+        <!-- 보조 색상 -->
+        <item name="colorSecondary">@color/medimate_sage_dark</item>
+        <item name="colorOnSecondary">@color/white</item>
+
+        <item name="colorSecondaryContainer">@color/medimate_sage_soft2</item>
+        <item name="colorOnSecondaryContainer">@color/medimate_text_main</item>
+
+        <!-- Material3 일부 컨트롤에서 사용하는 포인트 색 -->
+        <item name="colorTertiary">@color/medimate_sage</item>
+        <item name="colorOnTertiary">@color/white</item>
+
+        <!-- 화면 / 다이얼로그 배경 -->
+        <item name="colorSurface">@color/medimate_bg</item>
+        <item name="colorOnSurface">@color/medimate_text_main</item>
+
+        <!-- 화면 바탕. 지정하지 않으면 Material 기본 분홍빛이 시스템 바 뒤에 비친다 -->
+        <item name="android:colorBackground">@color/medimate_bg</item>
+        <item name="android:windowBackground">@color/medimate_bg</item>
+        <item name="colorOnBackground">@color/medimate_text_main</item>
+
+        <!-- 대화창·메뉴·시간 선택 창 바탕. 지정하지 않으면 Material 기본 연보라가 된다 -->
+        <item name="colorSurfaceContainerLowest">@color/medimate_card</item>
+        <item name="colorSurfaceContainerLow">@color/medimate_card</item>
+        <item name="colorSurfaceContainer">@color/medimate_card</item>
+        <item name="colorSurfaceContainerHigh">@color/medimate_card</item>
+        <item name="colorSurfaceContainerHighest">@color/medimate_sage_soft</item>
+        <item name="colorSurfaceVariant">@color/medimate_sage_soft</item>
+        <item name="colorOnSurfaceVariant">@color/medimate_text_sub</item>
+        <item name="colorSurfaceBright">@color/medimate_bg</item>
+        <item name="colorSurfaceDim">@color/medimate_sage_soft</item>
+
+        <!-- 테두리 -->
+        <item name="colorOutline">@color/medimate_border</item>
+        <item name="colorOutlineVariant">@color/medimate_border</item>
+
+        <!-- 기본 Android 컨트롤 포인트 색 -->
+        <item name="android:colorAccent">@color/medimate_sage</item>
+
+        <!-- 대화창·날짜 선택·안내 띠 모양 통일 -->
+        <item name="materialAlertDialogTheme">@style/ThemeOverlay.Medimate.Dialog</item>
+        <item name="materialCalendarTheme">@style/ThemeOverlay.Medimate.Calendar</item>
+        <item name="snackbarStyle">@style/Widget.Medimate.Snackbar</item>
+        <item name="snackbarTextViewStyle">@style/Widget.Medimate.SnackbarText</item>
+
+        <!-- 앱을 켤 때 잠깐 보이는 시스템 시작 화면 -->
+        <item
+            name="android:windowSplashScreenBackground"
+            tools:targetApi="31">@color/medimate_bg</item>
+        <item
+            name="android:windowSplashScreenAnimatedIcon"
+            tools:targetApi="31">@drawable/ic_launcher_foreground</item>
+
+    </style>
+
+
+    <!-- 확인 창: 흰 바탕, 둥근 모서리, 세이지 버튼 글씨 -->
+    <style name="ThemeOverlay.Medimate.Dialog" parent="ThemeOverlay.Material3.MaterialAlertDialog">
+        <item name="elevationOverlayEnabled">false</item>
+        <item name="materialAlertDialogBodyTextStyle">@style/Medimate.DialogBody</item>
+        <item name="colorSurface">@color/medimate_card</item>
+        <item name="colorSurfaceContainerHigh">@color/medimate_card</item>
+        <item name="colorPrimary">@color/medimate_sage_dark</item>
+        <item name="colorOnSurface">@color/medimate_text_main</item>
+        <item name="colorOnSurfaceVariant">@color/medimate_text_main</item>
+        <item name="android:colorAccent">@color/medimate_sage_dark</item>
+    </style>
+
+    <!-- 확인 창 본문: 기본 14sp는 작아서 키운다 -->
+    <style name="Medimate.DialogBody" parent="MaterialAlertDialog.Material3.Body.Text">
+        <item name="android:textSize">17sp</item>
+        <item name="android:textColor">@color/medimate_text_main</item>
+        <item name="android:lineSpacingMultiplier">1.2</item>
+    </style>
+
+    <!-- 날짜 선택 창 -->
+    <style name="ThemeOverlay.Medimate.Calendar" parent="ThemeOverlay.Material3.MaterialCalendar">
+        <item name="elevationOverlayEnabled">false</item>
+        <item name="colorSurface">@color/medimate_card</item>
+        <item name="colorSurfaceContainerHigh">@color/medimate_card</item>
+        <item name="colorPrimary">@color/medimate_sage_dark</item>
+        <item name="colorOnSurface">@color/medimate_text_main</item>
+        <item name="colorOnSurfaceVariant">@color/medimate_text_main</item>
+    </style>
+
+    <!-- 복약 기간 날짜 선택 창(안드로이드 기본 달력)도 같은 모양으로 -->
+    <style name="ThemeOverlay.Medimate.DatePicker" parent="ThemeOverlay.Material3.Dialog">
+        <item name="elevationOverlayEnabled">false</item>
+        <item name="colorPrimary">@color/medimate_sage_dark</item>
+        <item name="android:colorAccent">@color/medimate_sage_dark</item>
+        <item name="colorSurface">@color/medimate_card</item>
+        <item name="android:windowBackground">@drawable/bg_dialog</item>
+        <item name="android:textColorPrimary">@color/medimate_text_main</item>
+    </style>
+
+    <style name="Widget.Medimate.Snackbar" parent="Widget.Material3.Snackbar">
+        <item name="backgroundTint">@color/medimate_sage_dark</item>
+    </style>
+
+    <style name="Widget.Medimate.SnackbarText" parent="Widget.Material3.Snackbar.TextView">
+        <item name="android:textColor">@color/white</item>
+        <item name="android:textSize">16sp</item>
+    </style>
+
+
+    <style
+        name="Theme.Medimate"
+        parent="Base.Theme.Medimate" />
+
+
+    <!-- ========================= -->
+    <!-- 큰 글씨·큰 버튼 공통 스타일 -->
+    <!-- ========================= -->
+
+    <style name="MediMate.Title" parent="">
+        <item name="android:textSize">@dimen/text_title</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textColor">?android:attr/textColorPrimary</item>
+        <item
+            name="android:accessibilityHeading"
+            tools:targetApi="28">true</item>
+    </style>
+
+
+    <style name="MediMate.Heading" parent="">
+        <item name="android:textSize">@dimen/text_heading</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textColor">?android:attr/textColorPrimary</item>
+        <item
+            name="android:accessibilityHeading"
+            tools:targetApi="28">true</item>
+    </style>
+
+
+    <style name="MediMate.Body" parent="">
+        <item name="android:textSize">@dimen/text_body</item>
+        <item name="android:textColor">?android:attr/textColorPrimary</item>
+        <item name="android:lineSpacingMultiplier">1.2</item>
+    </style>
+
+
+    <style
+        name="MediMate.Button"
+        parent="Widget.Material3.Button">
+
+        <item name="android:minHeight">@dimen/touch_target</item>
+        <item name="android:textSize">@dimen/text_body</item>
+
+    </style>
+
+
+    <style
+        name="MediMate.Button.Outlined"
+        parent="Widget.Material3.Button.OutlinedButton">
+
+        <item name="android:minHeight">@dimen/touch_target</item>
+        <item name="android:textSize">@dimen/text_body</item>
+
+    </style>
+
+    <style name="Medimate.TimePickerTheme" parent="Theme.Material3.Light.NoActionBar">
+
+        <!-- 시간 숫자 / 오전·오후 글씨 -->
+        <item name="android:textColorPrimary">@color/medimate_sage_dark</item>
+
+        <!-- 보조 글씨 -->
+        <item name="android:textColorSecondary">@color/medimate_sage</item>
+
+        <!-- 선택 포인트 -->
+        <item name="android:colorAccent">@color/medimate_sage</item>
+
+        <!-- Material 포인트 -->
+        <item name="colorPrimary">@color/medimate_sage</item>
+        <item name="colorOnSurface">@color/medimate_sage_dark</item>
+
+    </style>
+
+</resources>

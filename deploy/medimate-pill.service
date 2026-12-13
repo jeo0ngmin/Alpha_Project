@@ -1,0 +1,16 @@
+# 알약 식별·약봉투 인식 추론 서버 (pill-classifier). 이 VM 안에서만 열린다 (127.0.0.1:8000).
+[Unit]
+Description=Medimate pill-classifier inference server
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=ubuntu
+WorkingDirectory=/opt/medimate/pill-classifier
+EnvironmentFile=/etc/medimate/medimate.env
+ExecStart=/opt/medimate/pill-classifier/.venv/bin/python -m uvicorn server.app:app --host 127.0.0.1 --port 8000
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

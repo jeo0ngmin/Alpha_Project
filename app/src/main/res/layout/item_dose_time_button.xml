@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 약 카드 안의 복용 시간 버튼 하나. 누르는 영역은 48dp, 보이는 높이는 위아래 여백을 뺀 36dp -->
+<com.google.android.material.button.MaterialButton
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    style="@style/Widget.Material3.Button.OutlinedButton"
+    android:layout_width="0dp"
+    android:layout_height="48dp"
+    android:layout_marginEnd="6dp"
+    android:layout_weight="1"
+    android:insetTop="6dp"
+    android:insetBottom="6dp"
+    android:maxLines="1"
+    android:minWidth="0dp"
+    android:paddingStart="2dp"
+    android:paddingEnd="2dp"
+    android:textAllCaps="false"
+    android:textSize="13sp"
+    app:cornerRadius="18dp"
+    app:strokeWidth="1dp" />

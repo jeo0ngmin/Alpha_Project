@@ -1,0 +1,9 @@
+# /etc/caddy/Caddyfile. 도메인만 바꾸면 https 인증서(Let's Encrypt)를 자동으로 받고 갱신한다.
+medimate.example.duckdns.org {
+	encode gzip
+	# 사진 업로드 크기 (서버 제한 12MB와 맞춘다)
+	request_body {
+		max_size 12MB
+	}
+	reverse_proxy 127.0.0.1:8080
+}
